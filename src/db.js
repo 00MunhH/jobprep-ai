@@ -103,6 +103,7 @@ const MIGRATIONS = [
   ['preferences', 'active_resume_id', 'INTEGER'],
   ['recommendations', 'resume_id', 'INTEGER'],
   ['prep_packages', 'resume_id', 'INTEGER'],
+  ['job_postings', 'source_checked_at', 'TEXT'], // 원본 링크를 확인한 날짜
 ];
 function migrate(db) {
   for (const [table, col, type] of MIGRATIONS) {
@@ -154,11 +155,11 @@ export function insertJob(db, j) {
     co = { id: Number(r.lastInsertRowid) };
   }
   const r = db.prepare(`INSERT INTO job_postings(company_id, title, job_role, career_level, location, employment_type,
-    description, requirements, preferred, tech_stack, documents, deadline, source, source_url)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
+    description, requirements, preferred, tech_stack, documents, deadline, source, source_url, source_checked_at)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
     co.id, j.title, j.job_role, j.career_level, j.location, j.employment_type || '정규직',
     j.description || '', sj(j.requirements || []), sj(j.preferred || []), sj(j.tech_stack || []),
-    sj(j.documents || []), j.deadline || null, j.source || 'seed', j.source_url || null);
+    sj(j.documents || []), j.deadline || null, j.source || 'seed', j.source_url || null, j.source_checked_at || null);
   return Number(r.lastInsertRowid);
 }
 

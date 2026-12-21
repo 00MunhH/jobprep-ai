@@ -64,6 +64,12 @@ async function busy(btn, fn) {
   btn.innerHTML = `<span class="spinner"></span> 생성 중…`;
   try { return await fn(); } catch (e) { toast(e.message, true); } finally { btn.disabled = false; btn.innerHTML = old; }
 }
+/** 공고 출처 표시: 원본 링크가 있으면 실제 공고, 시드는 가상(시연용) */
+function sourceBadge(j) {
+  if (j.source_url) return '<span class="chip ok" title="원본 링크가 있는 실제 공고">실제 공고</span>';
+  if (j.source === 'seed') return '<span class="chip" title="프로토타입 시연용 가상 공고">가상</span>';
+  return '<span class="chip warn" title="붙여넣기로 가져온 공고 (원본 링크 없음)">붙여넣기</span>';
+}
 function setTarget(id) { state.targetId = id; localStorage.setItem(targetKey(), id || ''); }
 
 // ---------- 사용자 전환 ----------
@@ -187,16 +193,17 @@ views.jobs = async () => {
     <input type="text" id="f-q" placeholder="키워드 또는 자연어 (예: 판교 신입 쿠버네티스 쓰는 곳)" style="flex:1;min-width:260px" />
     <label class="chk"><input type="checkbox" id="f-sem" checked /> AI 의미검색</label>
     <button id="f-go">검색</button>
-    <button class="secondary" id="import-btn">＋ 공고 원문 가져오기</button>
-  </div></div>
+    <button class="secondary" id="import-btn">＋ 공고 가져오기 (URL·원문)</button>
+  </div>
+  <div class="row small" style="margin-top:8px"><label class="chk"><input type="checkbox" id="f-real" /> 실제 공고만 (원본 링크 있음)</label></div></div>
   <div id="job-list"></div>`;
   const load = async () => {
     const q = new URLSearchParams({ role: $('#f-role').value, career: $('#f-career').value, location: $('#f-loc').value, q: $('#f-q').value, semantic: $('#f-sem').checked ? '1' : '0' });
-    const list = await api('/jobs?' + q);
+    const list = (await api('/jobs?' + q)).filter((j) => !$('#f-real').checked || j.source_url);
     $('#job-list').innerHTML = list.length ? list.map((j) => `
       <div class="job-item"><div class="row between"><div>
-        <div class="title">${esc(j.company)} · ${esc(j.title)} ${j.source === 'import' ? '<span class="chip warn">가져온 공고</span>' : ''}</div>
-        <div class="muted small">${esc(j.job_role)} · ${esc(j.career_level)} · ${esc(j.location)} · ${esc(j.employment_type)} · 마감 ${esc(j.deadline || '상시')}</div>
+        <div class="title">${esc(j.company)} · ${esc(j.title)} ${sourceBadge(j)}</div>
+        <div class="muted small">${esc(j.job_role)} · ${esc(j.career_level)} · ${esc(j.location)} · ${esc(j.employment_type)} · 마감 ${esc(j.deadline || (j.source_url ? '원문 확인' : '상시'))}</div>
         <div style="margin-top:6px">${chips(j.tech_stack)}</div></div>
         <div class="row">${j.semantic_score != null ? `<span class="small muted">유사도 ${j.semantic_score.toFixed(2)}</span>` : ''}
           <button class="secondary" data-detail="${j.id}">상세 · AI 요약</button></div></div></div>`).join('')
@@ -204,17 +211,22 @@ views.jobs = async () => {
     $$('[data-detail]').forEach((b) => b.onclick = () => jobDetail(Number(b.dataset.detail)));
   };
   $('#f-go').onclick = load;
+  $('#f-real').onchange = load;
   $('#f-q').addEventListener('keydown', (e) => e.key === 'Enter' && load());
   $('#import-btn').onclick = () => {
-    modal(`<h3>공고 원문 가져오기 <span class="ai-label">AI 구조화</span></h3>
-      <p class="muted small">채용 사이트의 공고 내용을 복사해 붙여넣으면 회사·직무·요건·기술스택·서류·마감일을 자동 추출합니다.</p>
-      <textarea id="imp-text" placeholder="공고 원문 붙여넣기"></textarea>
-      <div class="row" style="margin-top:10px"><input type="text" id="imp-url" placeholder="원문 URL(선택)" style="flex:1" />
-      <button class="ghost" id="imp-sample">예시 불러오기</button><button id="imp-go">가져오기</button></div><div id="imp-result"></div>`);
+    modal(`<h3>공고 가져오기 <span class="ai-label">AI 구조화</span></h3>
+      <p class="muted small"><b>URL만</b> 넣으면 페이지를 읽어 회사·직무·요건·기술스택·서류·마감일을 추출하고 원본 링크를 함께 저장합니다.
+        로그인이 필요하거나 화면을 스크립트로 그리는 사이트는 본문을 복사해 붙여넣고 URL도 함께 넣으세요.</p>
+      <div class="row"><input type="url" id="imp-url" placeholder="공고 URL (예: https://...)" style="flex:1" /></div>
+      <textarea id="imp-text" style="margin-top:10px" placeholder="공고 원문 붙여넣기 (URL로 읽히지 않을 때)"></textarea>
+      <div class="row" style="margin-top:10px;justify-content:flex-end">
+      <button class="ghost" id="imp-sample">예시 원문(가상)</button><button id="imp-go">가져오기</button></div><div id="imp-result"></div>`);
     $('#imp-sample').onclick = async () => { $('#imp-text').value = await fetch('/examples/sample_job_posting.txt').then((r) => r.text()).catch(() => ''); };
     $('#imp-go').onclick = (e) => busy(e.target, async () => {
-      const j = await api('/jobs/import', { method: 'POST', body: { text: $('#imp-text').value, source_url: $('#imp-url').value } });
-      $('#imp-result').innerHTML = `<div class="card" style="margin-top:12px"><b>${esc(j.company)} · ${esc(j.title)}</b> ${aiLabel(j.mode)}
+      const j = await api('/jobs/import', { method: 'POST', body: { text: $('#imp-text').value, url: $('#imp-url').value } });
+      if (j.duplicate) toast('이미 가져온 공고입니다. 기존 공고를 보여 드립니다.');
+      $('#imp-result').innerHTML = `<div class="card" style="margin-top:12px"><b>${esc(j.company)} · ${esc(j.title)}</b> ${j.duplicate ? '' : aiLabel(j.mode)} ${sourceBadge(j)}
+        ${j.fetch_method ? `<div class="small muted">페이지에서 본문 추출 (${esc(j.fetch_method)})</div>` : ''}
         <table style="margin-top:8px"><tr><th>직군/전형</th><td>${esc(j.job_role)} / ${esc(j.career_level)}</td></tr><tr><th>근무지</th><td>${esc(j.location)}</td></tr>
         <tr><th>자격요건</th><td>${j.requirements.map(esc).join('<br>')}</td></tr><tr><th>우대</th><td>${j.preferred.map(esc).join('<br>')}</td></tr>
         <tr><th>기술스택</th><td>${chips(j.tech_stack)}</td></tr><tr><th>제출서류</th><td>${chips(j.documents)}</td></tr><tr><th>마감</th><td>${esc(j.deadline)}</td></tr></table></div>`;
@@ -228,7 +240,10 @@ views.jobs = async () => {
 async function jobDetail(id) {
   const j = await api(`/jobs/${id}`);
   modal(`<h3>${esc(j.company)} · ${esc(j.title)}</h3>
-    <div class="muted small">${esc(j.industry || '')} · ${esc(j.job_role)} · ${esc(j.career_level)} · ${esc(j.location)} · 마감 ${esc(j.deadline || '상시')}</div>
+    <div class="muted small">${esc(j.industry || '')} · ${esc(j.job_role)} · ${esc(j.career_level)} · ${esc(j.location)} · 마감 ${esc(j.deadline || (j.source_url ? '원문 확인' : '상시'))}</div>
+    <div style="margin-top:6px">${sourceBadge(j)}
+      ${j.source_url ? `<a class="src-link" href="${esc(j.source_url)}" target="_blank" rel="noopener noreferrer">원본 공고 보기 ↗</a>
+        <span class="small muted">${esc(new URL(j.source_url).hostname)}${j.source_checked_at ? ` · ${esc(j.source_checked_at)} 확인 (마감됐을 수 있음)` : ''}</span>` : ''}</div>
     <div class="card" style="margin-top:12px" id="sum-box"><span class="spinner"></span> AI 요약 생성 중…</div>
     <div class="card" id="fit-box"><span class="spinner"></span></div>
     <p>${esc(j.description)}</p>

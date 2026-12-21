@@ -18,6 +18,13 @@ npm start          # http://localhost:3000
 5. **AI 코치**에게 질문 (내 서류·목표 공고·지식베이스 RAG)
 6. **사용자·이력서 현황** — 상단에서 사용자를 바꾸거나 추가하고, 이력서 버전별 추천·준비 패키지·면접 결과를 비교
 
+### 실제 채용 공고 · URL 가져오기
+시드 공고 13건은 **가상**입니다. 실제 공고는 **채용공고 → 공고 가져오기**에 URL을 넣으면 페이지를 읽어 구조화하고 원본 링크를 함께 저장합니다 (내부망 주소·robots.txt 차단 경로는 읽지 않음).
+2026-12-21에 찾은 실제 공고 10건(DevOps·클라우드·SRE 7, 백엔드 3)의 원본 링크: [docs/10 §1](docs/10_실제공고_URL가져오기.md)
+```powershell
+$env:AI_MODE='bedrock'; node --env-file=.env scripts/import-job-urls.js   # data/real_job_urls.json 일괄 가져오기
+```
+
 ### 사용자 · 이력서 구분
 - 사용자마다 서류·희망조건·추천·목표·면접 기록·챗이 따로 저장됩니다 (API는 `X-User-Id` 헤더, 없으면 1번 사용자).
 - 사용자별 **활성 이력서**(+ 그 사용자의 포트폴리오)만 AI 근거로 쓰고, 추천·준비 패키지에는 만든 이력서가 기록됩니다.
@@ -46,7 +53,7 @@ npm start
 |---|---|
 | `npm start` | 서버 실행 (기본 3000) |
 | `npm run dev` | 파일 변경 시 자동 재시작 |
-| `npm test` | 단위·통합 테스트 41건 (Mock) |
+| `npm test` | 단위·통합 테스트 46건 (Mock) |
 | `npm run demo` | 예시 이력서로 전체 플로우 실행 → `examples/results/` |
 | `npm run check-bedrock` | Bedrock 연결 확인 |
 | `npm run reset-db` | 로컬 DB 초기화 |
@@ -71,10 +78,11 @@ node report/render.mjs                      # HTML → PDF + 슬라이드 검수
 | [07_테스트케이스](docs/07_테스트케이스.md) | 단위·통합·수동 테스트 |
 | [08_AI활용설계](docs/08_AI활용설계.md) | 채용 조회의 AI 활용 추천, 10개 AI 기능, 프롬프트 원칙 |
 | [09_CareerPlatform_연동설계](docs/09_CareerPlatform_연동설계.md) | 두 프로젝트 기능 비교, 연동 구조, 사용자·이력서 구분 로직, 이식한 검증 규칙 |
+| [10_실제공고_URL가져오기](docs/10_실제공고_URL가져오기.md) | **실제 공고 10건 원본 링크**, URL 가져오기 동작·안전장치 |
 
 ## 구조
 ```
 src/ (server · routes · db · ai/ · rag/ · services/)   public/ (SPA)
 data/ (시드 공고 · 지식베이스)   examples/ (예시 서류 · 결과)   test/   docs/   scripts/
 ```
-※ 시드 기업·공고·이력서는 모두 가상의 데이터입니다.
+※ 시드 기업·공고·이력서는 모두 가상의 데이터입니다. 실제 공고는 앱에서 "실제 공고" 배지와 원본 링크로 구분합니다.

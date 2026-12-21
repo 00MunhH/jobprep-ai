@@ -18,6 +18,7 @@ main { flex: 1; min-width: 0; }
 .user-switch { margin-right: 14px; gap: 6px; }
 .user-switch select { min-width: 160px; }
 tr.sel td { background: #eef2ff; }
+.src-link { font-weight: 600; color: var(--primary); margin: 0 8px; }
 #view { padding: 24px 28px 60px; max-width: 1200px; }
 .badge { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #f3f4f6; }
 .badge.bedrock { background: #dcfce7; color: #166534; }

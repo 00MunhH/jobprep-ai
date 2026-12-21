@@ -3,6 +3,7 @@ import { SYSTEM_COACH } from '../ai/llm.js';
 import { extractSkills, matchSkills, normalizeSkills } from '../ai/skills.js';
 import { cosine } from '../rag/embed.js';
 import { getProfile, httpError } from './documents.js';
+import { assertPublicUrl, fetchPostingText } from './fetch-job.js';
 
 export const ROLES = ['백엔드', '프론트엔드', '풀스택', '데이터 엔지니어', 'AI/ML', 'DevOps/클라우드', '모바일'];
 export const LOCATIONS = ['서울', '경기', '인천', '부산', '대전', '대구', '광주', '원격'];
@@ -64,6 +65,7 @@ export function slimJob(j) {
     id: j.id, company: j.company, industry: j.industry, title: j.title, job_role: j.job_role,
     career_level: j.career_level, location: j.location, employment_type: j.employment_type,
     tech_stack: j.tech_stack, deadline: j.deadline, source: j.source, semantic_score: j.semantic_score,
+    source_url: j.source_url || null, source_checked_at: j.source_checked_at || null,
   };
 }
 
@@ -145,8 +147,21 @@ export function normalizeSemantic(c, model = 'mock') {
   return Math.max(0, Math.min(1, (c - lo) / (hi - lo)));
 }
 
-/** FR-1.4 공고 원문 → AI 구조화 → 저장 */
-export async function importJob(ctx, { text, source_url }) {
+/**
+ * FR-1.4 공고 원문 → AI 구조화 → 저장
+ * FR-1.6 url만 주면 페이지를 읽어 본문을 뽑는다. text와 url을 함께 주면 text를 쓰고 url은 원본 링크로만 저장한다.
+ * 같은 원본 링크가 이미 있으면 새로 만들지 않고 기존 공고를 돌려준다.
+ */
+export async function importJob(ctx, { text, source_url, url, fetchImpl }) {
+  const link = (url || source_url || '').trim() || null;
+  if (link) {
+    const u = await assertPublicUrl(link);
+    const dup = ctx.db.prepare('SELECT id FROM job_postings WHERE source_url=?').get(u.href);
+    if (dup) return { ...getJob(ctx.db, dup.id), duplicate: true };
+  }
+  let fetched = null;
+  if ((!text || !text.trim()) && link) fetched = await fetchPostingText(link, { fetchImpl });
+  text = fetched?.text ?? text;
   if (!text || text.trim().length < 30) throw httpError(400, '공고 원문이 너무 짧습니다(30자 이상).');
   const { data, mode } = await ctx.llm.json({
     feature: 'job_import',
@@ -173,11 +188,13 @@ ${text.slice(0, 10000)}
     career_level: data.career_level || '무관',
     location: data.location || '미정',
     tech_stack: normalizeSkills(data.tech_stack || []),
-    source: 'import', source_url: source_url || null,
+    source: link ? (fetched ? 'url' : 'import') : 'import',
+    source_url: link ? new URL(link).href : null,
+    source_checked_at: link ? new Date().toISOString().slice(0, 10) : null,
   };
   const id = insertJob(ctx.db, job);
   await ctx.store.index('job', id, jobToText(getJob(ctx.db, id)), { chunk: false });
-  return { ...getJob(ctx.db, id), mode };
+  return { ...getJob(ctx.db, id), mode, fetch_method: fetched?.method || null };
 }
 
 export function guessRole(t) {

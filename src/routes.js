@@ -61,7 +61,12 @@ export function buildRouter(rootCtx) {
   }));
   r.get('/jobs/:id/summary', wrap((req, res, ctx) => jobs.summarizeJob(ctx, id(req), { refresh: req.query.refresh === '1' })));
   r.get('/jobs/:id/fit', wrap((req, res, ctx) => jobs.jobFit(ctx, id(req))));
-  r.post('/jobs/import', wrap(async (req, res, ctx) => { res.status(201); return jobs.importJob(ctx, req.body || {}); }));
+  r.post('/jobs/import', wrap(async (req, res, ctx) => {
+    const { text, url, source_url } = req.body || {};
+    const job = await jobs.importJob(ctx, { text, url, source_url });
+    res.status(job.duplicate ? 200 : 201);
+    return job;
+  }));
 
   // FR-2 서류 (사용자별)
   r.get('/documents', wrap((req, res, ctx) => docs.listDocuments(ctx)));
