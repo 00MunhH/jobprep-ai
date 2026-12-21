@@ -16,6 +16,18 @@ npm start          # http://localhost:3000
 3. 추천 1위 **목표로 선택** → **준비 패키지 생성**
 4. **데일리 코치** → 오늘의 질문 "연습" → **면접 연습**에서 답변 → AI 피드백 → 보충 학습
 5. **AI 코치**에게 질문 (내 서류·목표 공고·지식베이스 RAG)
+6. **사용자·이력서 현황** — 상단에서 사용자를 바꾸거나 추가하고, 이력서 버전별 추천·준비 패키지·면접 결과를 비교
+
+### 사용자 · 이력서 구분
+- 사용자마다 서류·희망조건·추천·목표·면접 기록·챗이 따로 저장됩니다 (API는 `X-User-Id` 헤더, 없으면 1번 사용자).
+- 사용자별 **활성 이력서**(+ 그 사용자의 포트폴리오)만 AI 근거로 쓰고, 추천·준비 패키지에는 만든 이력서가 기록됩니다.
+- 로컬 프로토타입용 구분이라 인증은 없습니다. 자세한 로직: [09_CareerPlatform_연동설계 §3](docs/09_CareerPlatform_연동설계.md)
+
+### Career Platform 이력 가져오기
+별도 프로젝트 Career Platform의 공개용 이력(실명 제거본)을 사용자 "Career Platform"으로 등록하고 추천~면접 연습까지 실행합니다.
+```powershell
+$env:AI_MODE='bedrock'; node --env-file=.env scripts/import-career-platform.js <public-resume.json> --out <저장할 경로(Git 밖)>
+```
 
 예시 결과를 바로 보려면: [examples/results/DEMO_RESULT.md](examples/results/DEMO_RESULT.md) (`npm run demo`로 재생성)
 
@@ -34,7 +46,7 @@ npm start
 |---|---|
 | `npm start` | 서버 실행 (기본 3000) |
 | `npm run dev` | 파일 변경 시 자동 재시작 |
-| `npm test` | 단위·통합 테스트 34건 (Mock) |
+| `npm test` | 단위·통합 테스트 41건 (Mock) |
 | `npm run demo` | 예시 이력서로 전체 플로우 실행 → `examples/results/` |
 | `npm run check-bedrock` | Bedrock 연결 확인 |
 | `npm run reset-db` | 로컬 DB 초기화 |
@@ -58,6 +70,7 @@ node report/render.mjs                      # HTML → PDF + 슬라이드 검수
 | [06_DB모델링](docs/06_DB모델링.md) | ERD, 테이블, JSON 스키마 |
 | [07_테스트케이스](docs/07_테스트케이스.md) | 단위·통합·수동 테스트 |
 | [08_AI활용설계](docs/08_AI활용설계.md) | 채용 조회의 AI 활용 추천, 10개 AI 기능, 프롬프트 원칙 |
+| [09_CareerPlatform_연동설계](docs/09_CareerPlatform_연동설계.md) | 두 프로젝트 기능 비교, 연동 구조, 사용자·이력서 구분 로직, 이식한 검증 규칙 |
 
 ## 구조
 ```

@@ -5,33 +5,35 @@ import { buildContext, dedupeHits } from '../rag/store.js';
 import { getProfile, httpError } from './documents.js';
 import { jobSkills, slimJob } from './jobs.js';
 import { CURRICULUM } from './banks.js';
+import { uid, searchMyDocs } from './scope.js';
 
-// ---------- Targets ----------
+// ---------- Targets (사용자별) ----------
 export function createTarget(ctx, jobId) {
   const job = getJob(ctx.db, jobId);
   if (!job) throw httpError(404, '공고를 찾을 수 없습니다.');
-  ctx.db.prepare('INSERT OR IGNORE INTO targets(user_id, job_id) VALUES (1, ?)').run(jobId);
-  return getTarget(ctx, ctx.db.prepare('SELECT id FROM targets WHERE user_id=1 AND job_id=?').get(jobId).id);
+  ctx.db.prepare('INSERT OR IGNORE INTO targets(user_id, job_id) VALUES (?, ?)').run(uid(ctx), jobId);
+  return getTarget(ctx, ctx.db.prepare('SELECT id FROM targets WHERE user_id=? AND job_id=?').get(uid(ctx), jobId).id);
 }
 
 export function getTarget(ctx, id) {
-  const t = ctx.db.prepare('SELECT * FROM targets WHERE id=?').get(id);
+  const t = ctx.db.prepare('SELECT * FROM targets WHERE id=? AND user_id=?').get(id, uid(ctx));
   if (!t) return null;
   const job = getJob(ctx.db, t.job_id);
-  const prep = ctx.db.prepare('SELECT id, created_at, mode FROM prep_packages WHERE target_id=? ORDER BY id DESC LIMIT 1').get(id);
-  return { ...t, job: slimJob(job), has_prep: !!prep, prep_created_at: prep?.created_at || null };
+  const prep = ctx.db.prepare('SELECT id, created_at, mode, resume_id FROM prep_packages WHERE target_id=? ORDER BY id DESC LIMIT 1').get(id);
+  return { ...t, job: slimJob(job), has_prep: !!prep, prep_created_at: prep?.created_at || null, prep_resume_id: prep?.resume_id ?? null };
 }
 
 export function listTargets(ctx) {
-  return ctx.db.prepare('SELECT id FROM targets WHERE user_id=1 ORDER BY id DESC').all().map((r) => getTarget(ctx, r.id));
+  return ctx.db.prepare('SELECT id FROM targets WHERE user_id=? ORDER BY id DESC').all(uid(ctx)).map((r) => getTarget(ctx, r.id));
 }
 
 export function deleteTarget(ctx, id) {
-  return ctx.db.prepare('DELETE FROM targets WHERE id=?').run(id).changes > 0;
+  return ctx.db.prepare('DELETE FROM targets WHERE id=? AND user_id=?').run(id, uid(ctx)).changes > 0;
 }
 
+/** 다른 사용자의 목표에는 접근할 수 없다 (404) */
 export function requireTarget(ctx, id) {
-  const t = ctx.db.prepare('SELECT * FROM targets WHERE id=?').get(id);
+  const t = ctx.db.prepare('SELECT * FROM targets WHERE id=? AND user_id=?').get(id, uid(ctx));
   if (!t) throw httpError(404, '목표를 찾을 수 없습니다.');
   return { target: t, job: getJob(ctx.db, t.job_id) };
 }
@@ -57,7 +59,7 @@ export async function generatePrep(ctx, targetId) {
   let hits = [];
   if (profile.hasDocuments) {
     for (const req of [job.title + ' ' + job.description, ...job.requirements.slice(0, 5)]) {
-      hits.push(...await ctx.store.search(req, { types: ['resume', 'portfolio'], k: 2 }));
+      hits.push(...await searchMyDocs(ctx, req, 2));
     }
   }
   hits = dedupeHits(hits).sort((a, b) => b.score - a.score).slice(0, 7);
@@ -134,14 +136,20 @@ ${PREP_SCHEMA}`,
   data.used_sources = (data.used_sources || []).filter((id) => validIds.has(id));
   data.sources = ctxBlock.sources;
   data.gap_rule = { matched: gap.matched, missing: gap.missing, preferred_matched: gap.prefMatched, skill_score: +gap.score.toFixed(3) };
-  ctx.db.prepare('INSERT INTO prep_packages(target_id, content_json, mode) VALUES (?,?,?)').run(targetId, sj(data), mode);
+  ctx.db.prepare('INSERT INTO prep_packages(target_id, content_json, mode, resume_id) VALUES (?,?,?,?)').run(targetId, sj(data), mode, profile.resumeId);
   return { ...latestPrep(ctx, targetId) };
 }
 
-export function latestPrep(ctx, targetId) {
-  const p = ctx.db.prepare('SELECT * FROM prep_packages WHERE target_id=? ORDER BY id DESC LIMIT 1').get(targetId);
+/** 최신 준비 패키지 (resumeId를 주면 그 이력서로 만든 것 중 최신) */
+export function latestPrep(ctx, targetId, resumeId = null) {
+  if (!ctx.db.prepare('SELECT 1 FROM targets WHERE id=? AND user_id=?').get(targetId, uid(ctx))) return null;
+  const p = resumeId
+    ? ctx.db.prepare('SELECT * FROM prep_packages WHERE target_id=? AND resume_id=? ORDER BY id DESC LIMIT 1').get(targetId, resumeId)
+    : ctx.db.prepare('SELECT * FROM prep_packages WHERE target_id=? ORDER BY id DESC LIMIT 1').get(targetId);
   if (!p) return null;
-  return { id: p.id, target_id: p.target_id, mode: p.mode, created_at: p.created_at, ...pj(p.content_json, {}) };
+  const resume = p.resume_id ? ctx.db.prepare('SELECT title FROM documents WHERE id=?').get(p.resume_id) : null;
+  return { id: p.id, target_id: p.target_id, mode: p.mode, created_at: p.created_at,
+    resume_id: p.resume_id, resume_title: resume?.title || null, ...pj(p.content_json, {}) };
 }
 
 export function labeler(ctx) {

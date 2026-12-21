@@ -3,19 +3,20 @@ import { SYSTEM_COACH } from '../ai/llm.js';
 import { buildContext, dedupeHits } from '../rag/store.js';
 import { getProfile, httpError } from './documents.js';
 import { labeler } from './prep.js';
+import { uid, searchMyDocs } from './scope.js';
 
 /** FR-7 AI 코치 챗: 내 서류 + 목표 공고 + 지식베이스 RAG */
 export async function chat(ctx, message) {
   if (!message?.trim()) throw httpError(400, '메시지를 입력하세요.');
-  const targetJobIds = ctx.db.prepare('SELECT job_id FROM targets WHERE user_id=1').all().map((r) => r.job_id);
+  const targetJobIds = ctx.db.prepare('SELECT job_id FROM targets WHERE user_id=?').all(uid(ctx)).map((r) => r.job_id);
   const hits = dedupeHits([
-    ...await ctx.store.search(message, { types: ['resume', 'portfolio'], k: 3 }),
+    ...await searchMyDocs(ctx, message, 3),
     ...(targetJobIds.length ? await ctx.store.search(message, { types: ['job'], ownerIds: targetJobIds, k: 2 }) : []),
     ...await ctx.store.search(message, { types: ['knowledge'], k: 3 }),
   ]).slice(0, 8); // 유형별 상위 k를 모두 유지 (내 서류 근거가 지식 문서에 밀리지 않도록)
   const c = buildContext(hits, labeler(ctx));
   const profile = getProfile(ctx);
-  const history = ctx.db.prepare('SELECT role, content FROM chat_messages WHERE user_id=1 ORDER BY id DESC LIMIT 6').all().reverse();
+  const history = ctx.db.prepare('SELECT role, content FROM chat_messages WHERE user_id=? ORDER BY id DESC LIMIT 6').all(uid(ctx)).reverse();
 
   const { data, mode } = await ctx.llm.json({
     feature: 'chat',
@@ -43,12 +44,12 @@ JSON: {"answer":"마크다운 답변","used_sources":["S1"]}`,
   });
   const used = new Set(data.used_sources || []);
   const sources = c.sources.filter((s) => used.has(s.id));
-  ctx.db.prepare('INSERT INTO chat_messages(user_id, role, content) VALUES (1, ?, ?)').run('user', message);
-  ctx.db.prepare('INSERT INTO chat_messages(user_id, role, content, sources_json) VALUES (1, ?, ?, ?)').run('assistant', data.answer, sj(sources));
+  ctx.db.prepare('INSERT INTO chat_messages(user_id, role, content) VALUES (?, ?, ?)').run(uid(ctx), 'user', message);
+  ctx.db.prepare('INSERT INTO chat_messages(user_id, role, content, sources_json) VALUES (?, ?, ?, ?)').run(uid(ctx), 'assistant', data.answer, sj(sources));
   return { answer: data.answer, sources, mode };
 }
 
 export function chatHistory(ctx) {
-  return ctx.db.prepare('SELECT * FROM chat_messages WHERE user_id=1 ORDER BY id').all()
+  return ctx.db.prepare('SELECT * FROM chat_messages WHERE user_id=? ORDER BY id').all(uid(ctx))
     .map((m) => ({ ...m, sources: pj(m.sources_json, []), sources_json: undefined }));
 }

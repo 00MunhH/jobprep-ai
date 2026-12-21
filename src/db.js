@@ -88,9 +88,35 @@ export function openDb(dbPath) {
   const db = new DatabaseSync(dbPath);
   db.exec('PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL;');
   db.exec(SCHEMA);
+  migrate(db);
   db.prepare('INSERT OR IGNORE INTO users(id, name) VALUES (1, ?)').run('나');
   db.prepare('INSERT OR IGNORE INTO preferences(user_id) VALUES (1)').run();
   return db;
+}
+
+/**
+ * 사용자·이력서별 구분용 컬럼 (기존 DB에도 안전하게 추가)
+ * - preferences.active_resume_id: 사용자별 활성 이력서
+ * - recommendations.resume_id / prep_packages.resume_id: 결과를 만든 이력서
+ */
+const MIGRATIONS = [
+  ['preferences', 'active_resume_id', 'INTEGER'],
+  ['recommendations', 'resume_id', 'INTEGER'],
+  ['prep_packages', 'resume_id', 'INTEGER'],
+];
+function migrate(db) {
+  for (const [table, col, type] of MIGRATIONS) {
+    const cols = db.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name);
+    if (!cols.includes(col)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${col} ${type}`);
+  }
+  db.exec(`CREATE INDEX IF NOT EXISTS idx_docs_user ON documents(user_id, kind);
+    CREATE INDEX IF NOT EXISTS idx_rec_user ON recommendations(user_id, resume_id);`);
+  // 구분 기능 이전에 만든 결과: 그 사용자의 이력서가 하나뿐이면 그 이력서로 채운다 (여러 개면 알 수 없으므로 비워 둔다)
+  const onlyResume = (userExpr) => `(SELECT MIN(id) FROM documents WHERE user_id=${userExpr} AND kind='resume'
+    HAVING COUNT(*)=1)`;
+  db.exec(`UPDATE recommendations SET resume_id=${onlyResume('recommendations.user_id')} WHERE resume_id IS NULL;
+    UPDATE prep_packages SET resume_id=${onlyResume('(SELECT user_id FROM targets t WHERE t.id=prep_packages.target_id)')}
+      WHERE resume_id IS NULL;`);
 }
 
 /** JSON 컬럼 안전 파싱 */

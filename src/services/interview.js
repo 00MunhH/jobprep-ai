@@ -4,6 +4,7 @@ import { extractSkills } from '../ai/skills.js';
 import { buildContext } from '../rag/store.js';
 import { httpError } from './documents.js';
 import { requireTarget, labeler } from './prep.js';
+import { searchMyDocs } from './scope.js';
 
 const RUBRIC = ['구체성', '논리구조', '기술정확성', '직무연관성'];
 
@@ -14,7 +15,7 @@ export async function submitAnswer(ctx, questionId, answer) {
   if (!q) throw httpError(404, '질문을 찾을 수 없습니다.');
   const { job } = requireTarget(ctx, q.target_id);
   // RAG: 질문과 관련된 내 이력서/포트폴리오 근거 → 모범답안이 실제 경험·수치를 쓰도록
-  const evidence = await ctx.store.search(q.question, { types: ['resume', 'portfolio'], k: 3 });
+  const evidence = await searchMyDocs(ctx, q.question, 3);
 
   const { data, mode } = await ctx.llm.json({
     feature: 'answer_feedback',
@@ -129,11 +130,17 @@ export function report(ctx, targetId) {
 }
 
 export function answersFor(ctx, questionId) {
+  const q = ctx.db.prepare('SELECT target_id FROM interview_questions WHERE id=?').get(questionId);
+  if (!q) throw httpError(404, '질문을 찾을 수 없습니다.');
+  requireTarget(ctx, q.target_id);
   return ctx.db.prepare('SELECT * FROM practice_answers WHERE question_id=? ORDER BY id DESC').all(questionId)
     .map((a) => ({ ...a, feedback: pj(a.feedback_json), feedback_json: undefined }));
 }
 
 export function setWeaknessResolved(ctx, id, resolved = true) {
+  const w = ctx.db.prepare('SELECT target_id FROM weaknesses WHERE id=?').get(id);
+  if (!w) throw httpError(404, '약점 항목을 찾을 수 없습니다.');
+  requireTarget(ctx, w.target_id);
   ctx.db.prepare('UPDATE weaknesses SET resolved=? WHERE id=?').run(resolved ? 1 : 0, id);
   return ctx.db.prepare('SELECT * FROM weaknesses WHERE id=?').get(id);
 }

@@ -4,6 +4,7 @@ import { matchSkills } from '../ai/skills.js';
 import { getProfile, httpError } from './documents.js';
 import { jobSkills } from './jobs.js';
 import { requireTarget, latestPrep } from './prep.js';
+import { searchMyDocs } from './scope.js';
 import { CURRICULUM, TECH_QUESTIONS, BEHAVIOR_QUESTIONS, genericTechQuestion } from './banks.js';
 
 export const today = () => {
@@ -29,7 +30,7 @@ export async function getOrCreateDaily(ctx, targetId, date = today()) {
   const roadmapWeek = prep?.roadmap?.[Math.min(Math.floor(dayIndex / 7), (prep.roadmap.length || 1) - 1)];
   const weaknesses = ctx.db.prepare('SELECT topic, count FROM weaknesses WHERE target_id=? AND resolved=0 ORDER BY count DESC, last_seen DESC LIMIT 2').all(targetId);
   const resumeHits = profile.hasDocuments
-    ? await ctx.store.search(`${job.title} ${focus} 프로젝트 경험`, { types: ['resume', 'portfolio'], k: 3 })
+    ? await searchMyDocs(ctx, `${job.title} ${focus} 프로젝트 경험`, 3)
     : [];
   const asked = ctx.db.prepare('SELECT question FROM interview_questions WHERE target_id=? ORDER BY id DESC LIMIT 30').all(targetId).map((r) => r.question);
 
@@ -80,6 +81,7 @@ function hydratePlan(ctx, p) {
 export function toggleTask(ctx, planId, taskId, done) {
   const p = ctx.db.prepare('SELECT * FROM daily_plans WHERE id=?').get(planId);
   if (!p) throw httpError(404, '플랜을 찾을 수 없습니다.');
+  requireTarget(ctx, p.target_id); // 다른 사용자의 플랜이면 404
   const body = pj(p.tasks_json);
   const t = body.tasks.find((x) => x.id === taskId);
   if (!t) throw httpError(404, '과제를 찾을 수 없습니다.');
@@ -105,6 +107,7 @@ export function streak(ctx, targetId) {
 const fmt = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 export function listPlans(ctx, targetId) {
+  requireTarget(ctx, targetId);
   return ctx.db.prepare('SELECT * FROM daily_plans WHERE target_id=? ORDER BY plan_date DESC').all(targetId).map((p) => hydratePlan(ctx, p));
 }
 

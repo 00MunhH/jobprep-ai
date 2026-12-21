@@ -4,6 +4,7 @@ import { SYSTEM_COACH } from '../ai/llm.js';
 import { matchSkills } from '../ai/skills.js';
 import { cosine, mockEmbed } from '../rag/embed.js';
 import { getProfile, getPreferences } from './documents.js';
+import { uid } from './scope.js';
 import { careerMatches, locationMatches, roleMatches, jobSkills, profileVector, normalizeSemantic, slimJob } from './jobs.js';
 
 export const W_SKILL = 0.55;
@@ -66,11 +67,11 @@ ${forReason.map((r) => `- job_id=${r.job.id} | ${r.job.company} ${r.job.title} |
   }
 
   const batch = randomUUID().slice(0, 8);
-  const ins = ctx.db.prepare(`INSERT INTO recommendations(user_id, job_id, score, skill_score, semantic_score, matched, missing, reason, batch_id)
-    VALUES (1,?,?,?,?,?,?,?,?)`);
+  const ins = ctx.db.prepare(`INSERT INTO recommendations(user_id, resume_id, job_id, score, skill_score, semantic_score, matched, missing, reason, batch_id)
+    VALUES (?,?,?,?,?,?,?,?,?,?)`);
   const items = top.map((r, i) => {
     const reason = reasons[r.job.id] || null;
-    ins.run(r.job.id, r.score, r.skill_score, r.semantic_score, sj(r.matched), sj(r.missing), reason, batch);
+    ins.run(uid(ctx), profile.resumeId, r.job.id, r.score, r.skill_score, r.semantic_score, sj(r.matched), sj(r.missing), reason, batch);
     return {
       rank: i + 1, job: slimJob(r.job), score: +r.score.toFixed(3), skill_score: +r.skill_score.toFixed(3),
       semantic_score: +r.semantic_score.toFixed(3), matched: r.matched, missing: r.missing,
@@ -78,7 +79,7 @@ ${forReason.map((r) => `- job_id=${r.job.id} | ${r.job.company} ${r.job.title} |
     };
   });
   return {
-    batch_id: batch, mode, preferences: pref, profile_skills: profile.skills,
+    batch_id: batch, mode, resume_id: profile.resumeId, preferences: pref, profile_skills: profile.skills,
     total_jobs: all.length, filtered: filtered.length, items,
     notice: profile.hasDocuments ? null : '등록된 서류가 없어 관심기술 기준으로 추천했습니다. 이력서를 등록하면 정확도가 높아집니다.',
   };
@@ -92,12 +93,12 @@ function mockReason(r) {
 
 /** 가장 최근 추천 회차 (추천 화면 재방문 시 표시) — recommend()와 같은 응답 형태 */
 export function latestRecommendations(ctx) {
-  const b = ctx.db.prepare('SELECT batch_id, created_at FROM recommendations ORDER BY id DESC LIMIT 1').get();
+  const b = ctx.db.prepare('SELECT batch_id, resume_id, created_at FROM recommendations WHERE user_id=? ORDER BY id DESC LIMIT 1').get(uid(ctx));
   if (!b) return null;
   const rows = ctx.db.prepare('SELECT * FROM recommendations WHERE batch_id=? ORDER BY score DESC').all(b.batch_id);
   const mode = ctx.db.prepare("SELECT mode FROM ai_logs WHERE feature='recommend_reason' AND error IS NULL ORDER BY id DESC LIMIT 1").get()?.mode || null;
   return {
-    batch_id: b.batch_id, created_at: b.created_at, mode, previous: true,
+    batch_id: b.batch_id, resume_id: b.resume_id, created_at: b.created_at, mode, previous: true,
     total_jobs: ctx.db.prepare('SELECT COUNT(*) c FROM job_postings').get().c, filtered: rows.length,
     items: rows.map((r, i) => ({
       rank: i + 1, job: slimJob(getJob(ctx.db, r.job_id)), score: r.score, skill_score: r.skill_score,

@@ -4,15 +4,21 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const view = $('#view');
 const state = {
   meta: null,
-  targetId: Number(localStorage.getItem('targetId')) || null,
+  userId: Number(localStorage.getItem('userId')) || 1,
+  targetId: null,
   questionId: null,
 };
+// 목표 선택은 사용자마다 따로 기억한다
+const targetKey = () => `targetId:${state.userId}`;
+state.targetId = Number(localStorage.getItem(targetKey())) || null;
 
 // ---------- 공통 유틸 ----------
 async function api(path, opt = {}) {
+  const headers = { 'X-User-Id': String(state.userId) };
+  if (opt.body) headers['Content-Type'] = 'application/json';
   const res = await fetch('/api' + path, {
     method: opt.method || 'GET',
-    headers: opt.body ? { 'Content-Type': 'application/json' } : undefined,
+    headers,
     body: opt.body ? JSON.stringify(opt.body) : undefined,
   });
   const data = await res.json().catch(() => ({}));
@@ -58,7 +64,37 @@ async function busy(btn, fn) {
   btn.innerHTML = `<span class="spinner"></span> 생성 중…`;
   try { return await fn(); } catch (e) { toast(e.message, true); } finally { btn.disabled = false; btn.innerHTML = old; }
 }
-function setTarget(id) { state.targetId = id; localStorage.setItem('targetId', id || ''); }
+function setTarget(id) { state.targetId = id; localStorage.setItem(targetKey(), id || ''); }
+
+// ---------- 사용자 전환 ----------
+async function loadUsers() {
+  const users = await api('/users').catch(() => []);
+  if (!users.some((u) => u.id === state.userId)) state.userId = users[0]?.id || 1;
+  $('#user-select').innerHTML = users.map((u) =>
+    `<option value="${u.id}" ${u.id === state.userId ? 'selected' : ''}>${esc(u.name)} (이력서 ${u.resumes})</option>`).join('');
+  return users;
+}
+function switchUser(id) {
+  state.userId = id;
+  localStorage.setItem('userId', id);
+  state.targetId = Number(localStorage.getItem(targetKey())) || null;
+  state.questionId = null;
+  route();
+}
+$('#user-select').addEventListener('change', (e) => switchUser(Number(e.target.value)));
+$('#user-add').addEventListener('click', () => {
+  modal(`<h3>새 사용자</h3><p class="small muted">사용자마다 서류·추천·목표·면접 기록이 따로 저장됩니다.</p>
+    <div class="row"><input type="text" id="nu-name" placeholder="이름 또는 별칭 (예: 지원자B)" style="flex:1" maxlength="40" /><button id="nu-save">추가</button></div>`);
+  $('#nu-save').onclick = async () => {
+    try {
+      const u = await api('/users', { method: 'POST', body: { name: $('#nu-name').value } });
+      closeModal();
+      await loadUsers();
+      switchUser(u.id);
+      toast(`${u.name} 사용자를 추가했습니다.`);
+    } catch (e) { toast(e.message, true); }
+  };
+});
 async function refreshStatus() {
   const s = await api('/status');
   const b = $('#ai-badge');
@@ -82,8 +118,14 @@ const noTarget = `<div class="card empty">아직 목표 공고가 없습니다.<
 
 // ---------- 라우터 ----------
 const views = {};
-const titles = { dashboard: '대시보드', jobs: '채용공고', documents: '내 서류', recommend: '희망조건 · 추천', prep: '준비 패키지', daily: '데일리 코치', practice: '면접 연습', chat: 'AI 코치' };
-async function route() {
+const titles = { dashboard: '대시보드', jobs: '채용공고', documents: '내 서류', recommend: '희망조건 · 추천', prep: '준비 패키지', daily: '데일리 코치', practice: '면접 연습', chat: 'AI 코치', users: '사용자·이력서 현황' };
+// 화면 렌더는 차례로 실행한다 (사용자 전환과 화면 이동이 겹쳐도 마지막 화면이 남도록)
+let routing = Promise.resolve();
+function route() {
+  routing = routing.then(renderRoute, renderRoute);
+  return routing;
+}
+async function renderRoute() {
   const name = (location.hash.slice(1) || 'dashboard').split('?')[0];
   const v = views[name] ? name : 'dashboard';
   $$('#nav a').forEach((a) => a.classList.toggle('active', a.dataset.view === v));
@@ -254,7 +296,10 @@ function docCard(d) {
   const p = d.parsed || {};
   return `<div class="card"><div class="row between"><div><b>${d.kind === 'resume' ? '📄 이력서' : '🗂 포트폴리오'} · ${esc(d.title)}</b> ${aiLabel(d.mode)}
     <div class="muted small">${esc(d.created_at)} · ${d.size}자 · ${esc(p.career_level || '')} ${p.years ? `${p.years}년` : ''}</div></div>
-    <button class="danger" data-del="${d.id}">삭제</button></div>
+    <div class="row">${d.kind === 'resume' ? (d.active
+      ? '<span class="chip ok" title="추천·준비 패키지·면접·챗이 이 이력서를 근거로 씁니다">✔ 활성 이력서</span>'
+      : `<button class="secondary" data-activate="${d.id}">활성 이력서로 사용</button>`) : ''}
+    <button class="danger" data-del="${d.id}">삭제</button></div></div>
     ${p.summary ? `<p>${esc(p.summary)}</p>` : ''}
     <div><b class="small">기술 스택</b><br>${chips(p.skills || [], 'ok')}</div>
     ${(p.projects || []).length ? `<table style="margin-top:10px"><tr><th>프로젝트</th><th>기술</th><th>성과</th></tr>
@@ -268,7 +313,52 @@ function bindDocButtons() {
     await api(`/documents/${b.dataset.del}`, { method: 'DELETE' });
     views.documents();
   });
+  $$('[data-activate]').forEach((b) => b.onclick = async () => {
+    await api('/me/active-resume', { method: 'PUT', body: { resume_id: Number(b.dataset.activate) } });
+    toast('활성 이력서를 바꿨습니다. 이후 추천·준비 패키지는 이 이력서로 만들어집니다.');
+    views.documents();
+  });
 }
+
+// ---------- 사용자·이력서 현황 ----------
+views.users = async () => {
+  const [users, o] = await Promise.all([loadUsers(), api('/me/overview')]);
+  const resumeTitle = (id) => o.resumes.find((r) => r.id === id)?.title || (id ? `#${id}(삭제됨)` : '-');
+  view.innerHTML = `
+  <div class="card"><h3>전체 사용자</h3>
+    <table><tr><th>사용자</th><th>이력서</th><th>포트폴리오</th><th>목표 공고</th><th></th></tr>
+    ${users.map((u) => `<tr${u.id === state.userId ? ' class="sel"' : ''}><td><b>${esc(u.name)}</b> <span class="small muted">#${u.id}</span></td>
+      <td>${u.resumes}</td><td>${u.portfolios}</td><td>${u.targets}</td>
+      <td>${u.id === state.userId ? '<span class="chip ok">보는 중</span>' : `<button class="ghost" data-user="${u.id}">전환</button>`}</td></tr>`).join('')}</table>
+  </div>
+  <div class="card"><h3>${esc(o.user.name)}님의 이력서별 결과</h3>
+    <p class="small muted">추천과 준비 패키지는 만들 때 쓴 이력서가 기록됩니다. 포트폴리오 ${o.portfolios.length}건은 모든 이력서에 함께 근거로 쓰입니다.</p>
+    ${o.resumes.length ? o.resumes.map((r) => `
+    <div class="card" style="margin:10px 0">
+      <div class="row between"><b>📄 ${esc(r.title)}</b>
+        ${r.active ? '<span class="chip ok">활성 이력서</span>' : `<button class="secondary" data-activate="${r.id}">활성 이력서로 사용</button>`}</div>
+      <div class="small muted">${esc(r.created_at)} 등록 · ${r.size}자</div>
+      <div style="margin-top:8px"><b class="small">최근 추천</b>
+        ${r.recommendation ? `<span class="small muted"> ${esc(r.recommendation.created_at)} · ${r.recommendation.count}건</span>
+          <div>${r.recommendation.top.map((t) => `<span class="chip">${esc(t.company)} ${pct(t.score)}%</span>`).join('')}</div>`
+          : '<span class="small muted"> 아직 없음</span>'}</div>
+      <div style="margin-top:8px"><b class="small">준비 패키지</b>
+        ${r.prep_packages.length ? `<div>${r.prep_packages.map((p) => `<span class="chip">${esc(p.company)} · ${esc(p.created_at.slice(0, 16))}</span>`).join('')}</div>`
+          : '<span class="small muted"> 아직 없음</span>'}</div>
+    </div>`).join('') : '<div class="empty">등록된 이력서가 없습니다. <a href="#documents">내 서류</a>에서 등록하세요.</div>'}
+  </div>
+  <div class="card"><h3>목표 공고별 면접 연습</h3>
+    ${o.targets.length ? `<table><tr><th>목표 공고</th><th>최근 준비 패키지 이력서</th><th>데일리</th><th>답변</th><th>평균 점수</th><th>남은 약점</th></tr>
+    ${o.targets.map((t) => `<tr><td><b>${esc(t.company)}</b><div class="small muted">${esc(t.title)}</div></td>
+      <td class="small">${esc(resumeTitle(t.resume_id))}</td><td>${t.plans}</td><td>${t.answers}</td>
+      <td>${t.avg_score ?? '-'}</td><td>${t.open_weaknesses}</td></tr>`).join('')}</table>`
+      : '<div class="empty">목표 공고가 없습니다.</div>'}
+    <p class="small muted">AI 코치 대화 ${o.chat_messages}건</p>
+  </div>`;
+  $$('[data-user]').forEach((b) => b.onclick = () => { $('#user-select').value = b.dataset.user; switchUser(Number(b.dataset.user)); });
+  bindDocButtons();
+  $$('[data-activate]').forEach((b) => b.addEventListener('click', () => setTimeout(views.users, 300)));
+};
 
 // ---------- UI-04 희망조건·추천 ----------
 views.recommend = async () => {
@@ -336,7 +426,8 @@ function renderPrep(p) {
     cover: ['자기소개서 초안', `<div class="row" style="justify-content:flex-end"><button class="ghost" id="copy-cl">복사</button></div>${md(p.cover_letter)}`],
     src: ['근거 출처(RAG)', `<table><tr><th>ID</th><th>출처</th><th>유사도</th><th>내용</th></tr>${(p.sources || []).map((s) => `<tr><td>${s.id}${p.used_sources?.includes(s.id) ? ' ✅' : ''}</td><td>${esc(s.label)}</td><td>${s.score}</td><td class="small">${esc(s.preview)}…</td></tr>`).join('')}</table>`],
   };
-  $('#prep-body').innerHTML = `<div class="card"><div class="row between"><div class="muted small">${esc(p.created_at)} 생성 ${aiLabel(p.mode)}</div>
+  $('#prep-body').innerHTML = `<div class="card"><div class="row between"><div class="muted small">${esc(p.created_at)} 생성 ${aiLabel(p.mode)}
+      ${p.resume_title ? ` · 📄 <b>${esc(p.resume_title)}</b> 기준` : ''}</div>
     <div class="small">규칙 기반 스킬 매칭 ${pct(p.gap_rule?.skill_score)}%</div></div>
     <div class="tabs">${Object.entries(tabs).map(([k, [t]], i) => `<button data-tab="${k}" class="${i ? '' : 'active'}">${t}</button>`).join('')}</div>
     ${Object.entries(tabs).map(([k, [, h]], i) => `<div data-pane="${k}" class="${i ? 'hidden' : ''}">${h}</div>`).join('')}</div>
@@ -476,5 +567,7 @@ function msgHtml(m) {
 // ---------- 시작 ----------
 (async () => {
   state.meta = await api('/meta');
+  await loadUsers();
+  localStorage.setItem('userId', state.userId);
   route();
 })();

@@ -2,6 +2,7 @@ import { pj, sj } from '../db.js';
 import { SYSTEM_COACH } from '../ai/llm.js';
 import { extractSkills, normalizeSkills } from '../ai/skills.js';
 import { maskPII } from '../ai/mask.js';
+import { uid, activeResumeId, scopedDocIds } from './scope.js';
 
 const PARSE_SCHEMA = `{
   "name": "이름(없으면 빈 문자열)",
@@ -38,33 +39,41 @@ ${masked.slice(0, 12000)}
     mock: () => mockParseResume(content),
   });
   data.skills = normalizeSkills(data.skills || []);
-  const r = ctx.db.prepare('INSERT INTO documents(user_id, kind, title, content, parsed_json, mode) VALUES (1,?,?,?,?,?)')
-    .run(kind, title || (kind === 'resume' ? '내 이력서' : '내 포트폴리오'), content, sj(data), mode);
+  const r = ctx.db.prepare('INSERT INTO documents(user_id, kind, title, content, parsed_json, mode) VALUES (?,?,?,?,?,?)')
+    .run(uid(ctx), kind, title || (kind === 'resume' ? '내 이력서' : '내 포트폴리오'), content, sj(data), mode);
   const id = Number(r.lastInsertRowid);
+  // 새로 등록한 이력서가 활성 이력서가 된다 (이전 이력서 결과는 그대로 남아 비교 가능)
+  if (kind === 'resume') ctx.db.prepare('UPDATE preferences SET active_resume_id=? WHERE user_id=?').run(id, uid(ctx));
   const chunks = await ctx.store.index(kind, id, content);
   return { ...getDocument(ctx, id), chunks };
 }
 
 export function listDocuments(ctx) {
-  return ctx.db.prepare('SELECT id, kind, title, parsed_json, mode, created_at, length(content) size FROM documents ORDER BY id DESC')
-    .all().map((d) => ({ ...d, parsed: pj(d.parsed_json), parsed_json: undefined }));
+  const active = activeResumeId(ctx);
+  return ctx.db.prepare('SELECT id, kind, title, parsed_json, mode, created_at, length(content) size FROM documents WHERE user_id=? ORDER BY id DESC')
+    .all(uid(ctx)).map((d) => ({ ...d, active: d.id === active, parsed: pj(d.parsed_json), parsed_json: undefined }));
 }
 
 export function getDocument(ctx, id) {
-  const d = ctx.db.prepare('SELECT * FROM documents WHERE id=?').get(id);
+  const d = ctx.db.prepare('SELECT * FROM documents WHERE id=? AND user_id=?').get(id, uid(ctx));
   if (!d) return null;
   return { ...d, parsed: pj(d.parsed_json), parsed_json: undefined };
 }
 
 export function deleteDocument(ctx, id) {
+  if (!getDocument(ctx, id)) return false;
   ctx.store.remove('resume', id);
   ctx.store.remove('portfolio', id);
-  return ctx.db.prepare('DELETE FROM documents WHERE id=?').run(id).changes > 0;
+  ctx.db.prepare('UPDATE preferences SET active_resume_id=NULL WHERE active_resume_id=?').run(id);
+  return ctx.db.prepare('DELETE FROM documents WHERE id=? AND user_id=?').run(id, uid(ctx)).changes > 0;
 }
 
-/** 사용자 프로필: 모든 서류의 스킬 합집합 + 최신 이력서 정보 */
+/** 사용자 프로필: 활성 이력서 + 이 사용자의 포트폴리오 기준 스킬 합집합 */
 export function getProfile(ctx) {
-  const docs = ctx.db.prepare('SELECT id, kind, title, parsed_json FROM documents ORDER BY id DESC').all();
+  const ids = scopedDocIds(ctx);
+  const docs = ids.length
+    ? ctx.db.prepare(`SELECT id, kind, title, parsed_json FROM documents WHERE id IN (${ids.map(() => '?').join(',')}) ORDER BY id DESC`).all(...ids)
+    : [];
   const parsed = docs.map((d) => ({ ...d, parsed: pj(d.parsed_json, {}) }));
   const resume = parsed.find((d) => d.kind === 'resume')?.parsed || parsed[0]?.parsed || null;
   const pref = getPreferences(ctx);
@@ -73,6 +82,7 @@ export function getProfile(ctx) {
   return {
     hasDocuments: docs.length > 0,
     documentIds: docs.map((d) => d.id),
+    resumeId: parsed.find((d) => d.kind === 'resume')?.id ?? null,
     name: resume?.name || '',
     career_level: resume?.career_level || pref.career_level,
     years: resume?.years || 0,
@@ -84,7 +94,8 @@ export function getProfile(ctx) {
 }
 
 export function getPreferences(ctx) {
-  const p = ctx.db.prepare('SELECT * FROM preferences WHERE user_id=1').get();
+  ctx.db.prepare('INSERT OR IGNORE INTO preferences(user_id) VALUES (?)').run(uid(ctx));
+  const p = ctx.db.prepare('SELECT * FROM preferences WHERE user_id=?').get(uid(ctx));
   return {
     job_roles: pj(p.job_roles, []), career_level: p.career_level,
     locations: pj(p.locations, []), interests: pj(p.interests, []), updated_at: p.updated_at,
@@ -95,7 +106,7 @@ export function savePreferences(ctx, { job_roles = [], career_level = '신입', 
   if (!['신입', '경력'].includes(career_level)) throw httpError(400, 'career_level은 신입 또는 경력입니다.');
   const ints = Array.isArray(interests) ? interests : String(interests).split(',').map((s) => s.trim()).filter(Boolean);
   ctx.db.prepare(`UPDATE preferences SET job_roles=?, career_level=?, locations=?, interests=?,
-    updated_at=datetime('now','localtime') WHERE user_id=1`).run(sj(job_roles), career_level, sj(locations), sj(ints));
+    updated_at=datetime('now','localtime') WHERE user_id=?`).run(sj(job_roles), career_level, sj(locations), sj(ints), uid(ctx));
   return getPreferences(ctx);
 }
 

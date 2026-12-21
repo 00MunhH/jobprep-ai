@@ -14,6 +14,10 @@ body { margin: 0; font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Goth
 main { flex: 1; min-width: 0; }
 .topbar { display: flex; justify-content: space-between; align-items: center; padding: 18px 28px; background: #fff; border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
 .topbar h1 { margin: 0; font-size: 20px; }
+.topbar h1 { flex: 1; }
+.user-switch { margin-right: 14px; gap: 6px; }
+.user-switch select { min-width: 160px; }
+tr.sel td { background: #eef2ff; }
 #view { padding: 24px 28px 60px; max-width: 1200px; }
 .badge { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #f3f4f6; }
 .badge.bedrock { background: #dcfce7; color: #166534; }
