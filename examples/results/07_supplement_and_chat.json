@@ -1,0 +1,227 @@
+{
+  "plan2": {
+    "id": 2,
+    "target_id": 1,
+    "plan_date": "2026-12-21",
+    "mode": "bedrock",
+    "focus": "Kubernetes",
+    "tasks": [
+      {
+        "id": "t1",
+        "type": "학습",
+        "title": "Kubernetes 공식 문서 읽기",
+        "detail": "Kubernetes 공식 문서에서 Pod, Service, Deployment에 대한 내용을 중점적으로 학습합니다.",
+        "minutes": 60,
+        "done": false
+      },
+      {
+        "id": "t2",
+        "type": "약점보충",
+        "title": "락 메커니즘 및 트랜잭션 격리수준 공부",
+        "detail": "락 메커니즘과 트랜잭션 격리수준에 대한 기본 개념을 공부하고, 실제 코드 예제를 통해 이해를 돕습니다.",
+        "minutes": 30,
+        "done": false
+      },
+      {
+        "id": "t3",
+        "type": "서류",
+        "title": "클라우드웨이브 공고 분석 및 이력서 맞춤형 조정",
+        "detail": "클라우드웨이브 공고의 요구사항을 분석하고, 자신의 이력서를 맞춤형으로 조정합니다.",
+        "minutes": 30,
+        "done": false
+      }
+    ],
+    "questions": [
+      {
+        "id": 6,
+        "plan_id": 2,
+        "target_id": 1,
+        "category": "기술",
+        "question": "Kubernetes에서 Pod와 Deployment의 차이점을 설명해 주세요.",
+        "intent": "Kubernetes의 핵심 개념에 대한 이해도를 확인하고자 합니다.",
+        "best_score": null,
+        "attempts": 0
+      },
+      {
+        "id": 7,
+        "plan_id": 2,
+        "target_id": 1,
+        "category": "기술",
+        "question": "Kubernetes 클러스터에서 Service의 역할과 종류에 대해 설명해 주세요.",
+        "intent": "Kubernetes 서비스 관리에 대한 지식을 확인하고자 합니다.",
+        "best_score": null,
+        "attempts": 0
+      },
+      {
+        "id": 8,
+        "plan_id": 2,
+        "target_id": 1,
+        "category": "프로젝트",
+        "question": "동네장터 프로젝트에서 Redis 캐시를 적용한 경험에 대해 자세히 설명해 주세요.",
+        "intent": "프로젝트에서의 실제 경험과 성과를 확인하고자 합니다.",
+        "best_score": null,
+        "attempts": 0
+      },
+      {
+        "id": 9,
+        "plan_id": 2,
+        "target_id": 1,
+        "category": "인성",
+        "question": "팀 프로젝트에서 갈등이 발생했을 때 어떻게 대처하셨나요?",
+        "intent": "팀워크와 갈등 관리 능력을 확인하고자 합니다.",
+        "best_score": null,
+        "attempts": 0
+      },
+      {
+        "id": 10,
+        "plan_id": 2,
+        "target_id": 1,
+        "category": "약점",
+        "question": "이전에 답변하신 동시성 문제 해결 방법 중 가장 어려웠던 점은 무엇이었나요?",
+        "intent": "동시성 문제 해결에 대한 심층적인 이해와 개선 가능성을 확인하고자 합니다.",
+        "best_score": null,
+        "attempts": 0
+      }
+    ],
+    "streak": 1
+  },
+  "report": {
+    "total_answers": 2,
+    "average": 50,
+    "trend": [
+      {
+        "date": "2026-12-20",
+        "avg": 50,
+        "count": 2
+      }
+    ],
+    "by_category": {
+      "기술": 20,
+      "프로젝트": 80
+    },
+    "weaknesses": [
+      {
+        "id": 4,
+        "target_id": 1,
+        "topic": "락 메커니즘",
+        "count": 1,
+        "resolved": 0,
+        "last_seen": "2026-12-20 17:07:41"
+      },
+      {
+        "id": 3,
+        "target_id": 1,
+        "topic": "트랜잭션 격리수준",
+        "count": 1,
+        "resolved": 0,
+        "last_seen": "2026-12-20 17:07:41"
+      },
+      {
+        "id": 1,
+        "target_id": 1,
+        "topic": "JUnit 테스트 작성 방법",
+        "count": 1,
+        "resolved": 0,
+        "last_seen": "2026-12-20 17:07:37"
+      },
+      {
+        "id": 2,
+        "target_id": 1,
+        "topic": "Mockito를 사용한 의존성 주입 모의",
+        "count": 1,
+        "resolved": 0,
+        "last_seen": "2026-12-20 17:07:37"
+      }
+    ],
+    "recent": [
+      {
+        "id": 2,
+        "score": 80,
+        "created_at": "2026-12-20 17:07:41",
+        "category": "프로젝트",
+        "question": "동네장터 프로젝트에서 주문 API의 동시성 문제를 해결하기 위해 어떤 방법을 사용했나요?",
+        "plan_date": "2026-12-20"
+      },
+      {
+        "id": 1,
+        "score": 20,
+        "created_at": "2026-12-20 17:07:37",
+        "category": "기술",
+        "question": "JUnit과 Mockito를 사용하여 어떤 유형의 테스트 코드를 작성해 본 경험이 있나요?",
+        "plan_date": "2026-12-20"
+      }
+    ]
+  },
+  "supplement": {
+    "topic": "락 메커니즘",
+    "lesson": "### 개념\n락 메커니즘은 동시성 제어를 위해 사용되는 기술로, 여러 트랜잭션이 동일한 자원에 동시에 접근하는 것을 방지하여 데이터 일관성을 유지합니다.\n\n### 동작 원리\n- **비관적 락**: `SELECT... FOR UPDATE` 문을 사용하여 데이터를 읽을 때 잠금을 걸어, 다른 트랜잭션이 해당 데이터를 수정하지 못하도록 합니다. 충돌이 잦은 환경에서 유리합니다.\n- **낙관적 락**: 버전 컬럼을 사용하여 데이터 갱신 시 충돌을 감지합니다. 충돌이 드문 환경에서 유리합니다.\n- **분산 락**: Redis를 사용하여 여러 서버 간 동시성 제어를 합니다. `SETNX`와 `TTL`을 활용하거나 Redisson 라이브러리를 사용할 수 있습니다.\n\n### 예시\n재고 차감 시나리오에서 동시 주문 시 초과 판매를 방지하기 위해 락 메커니즘을 사용할 수 있습니다. 예를 들어, 비관적 락을 사용하여 재고를 차감하는 트랜잭션을 실행할 때, 다른 트랜잭션이 동일한 재고를 수정하지 못하도록 할 수 있습니다.\n\n### 면접 답변 포인트\n- 비관적 락과 낙관적 락의 차이점을 설명할 수 있어야 합니다.\n- 분산 환경에서 락 메커니즘을 구현하는 방법에 대해 설명할 수 있어야 합니다.\n- 실제 프로젝트에서 락 메커니즘을 적용한 경험이 있다면, 그 경험을 공유할 수 있습니다.",
+    "key_points": [
+      "비관적 락과 낙관적 락의 차이",
+      "분산 락 구현 방법",
+      "실제 프로젝트에서의 락 메커니즘 적용 사례"
+    ],
+    "quiz": [
+      {
+        "q": "비관적 락은 어떤 상황에서 주로 사용되나요?",
+        "choices": [
+          "충돌이 드문 환경",
+          "충돌이 잦은 환경",
+          "데이터 일관성이 중요하지 않은 환경",
+          "네트워크 지연이 심한 환경"
+        ],
+        "answer_index": 1,
+        "explanation": "비관적 락은 충돌이 잦은 환경에서 주로 사용됩니다. [S1]"
+      },
+      {
+        "q": "분산 락을 구현할 때 Redis를 사용할 때 주로 사용하는 명령어는 무엇인가요?",
+        "choices": [
+          "SET",
+          "GET",
+          "SETNX",
+          "DEL"
+        ],
+        "answer_index": 2,
+        "explanation": "분산 락을 구현할 때 Redis의 `SETNX` 명령어를 사용하여 락을 설정합니다. [S1]"
+      }
+    ],
+    "used_sources": [
+      "S1"
+    ],
+    "sources": [
+      {
+        "id": "S1",
+        "owner_type": "knowledge",
+        "owner_id": 4,
+        "chunk_index": 2,
+        "label": "지식: 백엔드 기술 면접 핵심 개념",
+        "score": 0.3237,
+        "preview": "[백엔드 기술 면접 핵심 개념 > 동시성 제어와 락]\n- 비관적 락: SELECT ... FOR UPDATE, 충돌이 잦을 때 유리\n- 낙관적 락: version 컬럼으로 갱신 시 충돌 감지, 충돌이 드물 때 유리\n- 분산 락: Redis(SETNX + TTL, Redisson)로 여러"
+      }
+    ],
+    "mode": "bedrock"
+  },
+  "chat": {
+    "answer": "### 트랜잭션 격리수준 질문에 대한 답변\n\n#### 이론\n- **READ UNCOMMITTED**: Dirty Read 발생 가능\n- **READ COMMITTED**: 커밋된 데이터만 읽음, Non-Repeatable Read 발생 가능\n- **REPEATABLE READ**: MySQL InnoDB 기본값, MVCC 스냅샷으로 같은 데이터 반복 조회 일관성 보장\n- **SERIALIZABLE**: 가장 엄격, 동시성 성능 저하\n- **면접 포인트**: 격리수준을 높일수록 정합성↑ 동시성↓ 트레이드오프를 설명\n\n#### 내 경험\n- **상황**: 동네장터 프로젝트에서 동시 주문 시 재고 초과 판매 문제가 발생했습니다.\n- **과제**: 이 문제를 해결하기 위해 적절한 트랜잭션 격리수준을 선택해야 했습니다.\n- **행동**: 격리수준만으로는 문제를 해결할 수 없어 비관적 락을 적용했습니다.\n  - **[S3]** 동시 주문 시 재고 초과 판매 문제를 비관적 락으로 해결하여 정합성 오류 0건 달성\n- **결과**: 비관적 락 적용으로 정합성 오류가 0건으로 감소했으며, 동시성 문제를 효과적으로 해결할 수 있었습니다.\n\n이렇게 답변하면 트랜잭션 격리수준에 대한 이론적 지식과 실제 프로젝트 경험을 연결하여 설명할 수 있습니다.",
+    "sources": [
+      {
+        "id": "S3",
+        "owner_type": "resume",
+        "owner_id": 1,
+        "chunk_index": 3,
+        "label": "이력서: 김지원 이력서(예시) #4",
+        "score": 0.2433,
+        "preview": "[김지원 이력서 > 프로젝트 > 동네장터 - 지역 기반 중고거래 플랫폼 (팀 프로젝트, 4인)]\n- 기간: 2025.09 ~ 2025.12\n- 역할: 백엔드 리드, 주문/결제 API 개발\n- 사용 기술: Java 17, Spring Boot 3, JPA, MySQL, Redis, Doc"
+      },
+      {
+        "id": "S5",
+        "owner_type": "knowledge",
+        "owner_id": 4,
+        "chunk_index": 1,
+        "label": "지식: 백엔드 기술 면접 핵심 개념",
+        "score": 0.4397,
+        "preview": "[백엔드 기술 면접 핵심 개념 > 트랜잭션 격리수준]\n- READ UNCOMMITTED: Dirty Read 발생 가능\n- READ COMMITTED: 커밋된 데이터만 읽음, Non-Repeatable Read 발생 가능\n- REPEATABLE READ: MySQL InnoDB 기본값,"
+      }
+    ],
+    "mode": "bedrock"
+  }
+}

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>JobPrep AI - 취업 준비 도우미</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">JobPrep <span>AI</span></div>
+    <nav id="nav">
+      <a data-view="dashboard">🏠 대시보드</a>
+      <a data-view="jobs">🔎 채용공고</a>
+      <a data-view="documents">📄 내 서류</a>
+      <a data-view="recommend">🎯 희망조건·추천</a>
+      <a data-view="prep">🧰 준비 패키지</a>
+      <a data-view="daily">📅 데일리 코치</a>
+      <a data-view="practice">🎤 면접 연습</a>
+      <a data-view="chat">💬 AI 코치</a>
+    </nav>
+    <div class="sidebar-foot">로컬 프로토타입 v0.1</div>
+  </aside>
+  <main>
+    <header class="topbar">
+      <h1 id="view-title">대시보드</h1>
+      <div id="ai-badge" class="badge" title="AI 모드">AI: …</div>
+    </header>
+    <section id="view"></section>
+  </main>
+  <div id="modal" class="modal hidden"><div class="modal-box"><button class="modal-close" data-close>✕</button><div id="modal-body"></div></div></div>
+  <div id="toast" class="toast hidden"></div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

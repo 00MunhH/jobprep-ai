@@ -1,0 +1,15 @@
+node_modules/
+.env
+data/app.db
+data/app.db-*
+report/node_modules
+report/build
+report/data/*.db*
+
+# 보안값 (커밋 금지)
+.env.*
+!.env.example
+.aws/
+*.pem
+*.key
+credentials*

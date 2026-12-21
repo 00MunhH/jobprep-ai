@@ -1,0 +1,257 @@
+{
+  "id": 1,
+  "target_id": 1,
+  "mode": "bedrock",
+  "created_at": "2026-12-20 17:07:28",
+  "documents": [
+    {
+      "name": "이력서",
+      "required": true,
+      "tips": "공고의 자격요건 키워드를 이력서에 그대로 반영하고, 행동 + 기술 + 정량 성과 형식으로 경험을 서술하세요."
+    },
+    {
+      "name": "자기소개서",
+      "required": true,
+      "tips": "지원 동기, 직무 역량, 입사 후 포부를 구체적으로 작성하세요. 공고의 자격요건과 우대사항을 참고하세요."
+    },
+    {
+      "name": "포트폴리오(GitHub)",
+      "required": true,
+      "tips": "동네장터와 스터디메이트 프로젝트의 코드와 문서를 포함하세요. 특히 주문 API, Redis 캐시 적용, 성능 개선 관련 내용을 강조하세요."
+    }
+  ],
+  "skill_gap": [
+    {
+      "skill": "Testing",
+      "status": "보완",
+      "priority": "중",
+      "reason": "우대사항 기술",
+      "rule": true
+    },
+    {
+      "skill": "Java",
+      "status": "보유",
+      "priority": "하",
+      "reason": "이력서에서 확인됨 · 면접 심화 질문 대비",
+      "rule": true
+    },
+    {
+      "skill": "Spring Boot",
+      "status": "보유",
+      "priority": "하",
+      "reason": "이력서에서 확인됨 · 면접 심화 질문 대비",
+      "rule": true
+    },
+    {
+      "skill": "JPA",
+      "status": "보유",
+      "priority": "하",
+      "reason": "이력서에서 확인됨 · 면접 심화 질문 대비",
+      "rule": true
+    },
+    {
+      "skill": "MySQL",
+      "status": "보유",
+      "priority": "하",
+      "reason": "이력서에서 확인됨 · 면접 심화 질문 대비",
+      "rule": true
+    },
+    {
+      "skill": "AWS",
+      "status": "보유",
+      "priority": "하",
+      "reason": "이력서에서 확인됨 · 면접 심화 질문 대비",
+      "rule": true
+    },
+    {
+      "skill": "Docker",
+      "status": "보유",
+      "priority": "하",
+      "reason": "이력서에서 확인됨 · 면접 심화 질문 대비",
+      "rule": true
+    },
+    {
+      "skill": "Git",
+      "status": "보유",
+      "priority": "하",
+      "reason": "이력서에서 확인됨 · 면접 심화 질문 대비",
+      "rule": true
+    },
+    {
+      "skill": "REST API",
+      "status": "보유",
+      "priority": "하",
+      "reason": "이력서에서 확인됨 · 면접 심화 질문 대비",
+      "rule": true
+    },
+    {
+      "skill": "Kubernetes",
+      "status": "참고",
+      "priority": "하",
+      "reason": "공고에 Kubernetes는 명시되지 않았지만, 포트폴리오에서 향후 목표로 언급되어 있어 관련 경험을 쌓는 것이 유리할 수 있습니다."
+    }
+  ],
+  "roadmap": [
+    {
+      "week": 1,
+      "theme": "Kubernetes 기초 학습",
+      "tasks": [
+        "Kubernetes 공식 문서 읽기",
+        "Kubernetes 클러스터 설정 및 배포 연습",
+        "Kubernetes 객체(Pod, Service, Deployment) 이해"
+      ]
+    },
+    {
+      "week": 2,
+      "theme": "Kubernetes 실무 적용",
+      "tasks": [
+        "동네장터 프로젝트를 Kubernetes로 배포",
+        "Helm을 사용한 애플리케이션 배포 자동화",
+        "Kubernetes 모니터링 및 로깅 설정"
+      ]
+    },
+    {
+      "week": 3,
+      "theme": "Kubernetes 고급 기능 학습",
+      "tasks": [
+        "Kubernetes Ingress와 Load Balancer 이해",
+        "ConfigMap과 Secret을 사용한 구성 관리",
+        "Kubernetes 네트워킹 및 서비스 메쉬 개념 학습"
+      ]
+    },
+    {
+      "week": 4,
+      "theme": "Kubernetes 프로젝트 구현",
+      "tasks": [
+        "스터디메이트 프로젝트를 Kubernetes로 마이그레이션",
+        "Kubernetes 클러스터의 확장성과 안정성 테스트",
+        "Kubernetes 배포 경험 정리 및 문서화"
+      ]
+    }
+  ],
+  "resume_revisions": [
+    {
+      "section": "프로젝트",
+      "original": "JPA N+1 문제를 fetch join으로 해결하여 목록 조회 쿼리 수 51개에서 2개로 감소",
+      "revised": "JPA를 사용하여 N+1 문제를 fetch join으로 해결하여 목록 조회 쿼리 수를 51개에서 2개로 감소시켰습니다.",
+      "reason": "JPA와 관련된 경험을 강조하고, 정량적 성과를 명시",
+      "source": "S2"
+    },
+    {
+      "section": "프로젝트",
+      "original": "동시 주문 시 재고 초과 판매 문제를 비관적 락으로 해결하여 정합성 오류 0건 달성",
+      "revised": "동시 주문 시 발생하는 재고 초과 판매 문제를 비관적 락을 적용하여 해결하였으며, 정합성 오류를 0건으로 달성하였습니다.",
+      "reason": "공고의 멀티테넌트 아키텍처 기반 서비스 운영 경험 요구에 맞춰 수정",
+      "source": "S1"
+    },
+    {
+      "section": "프로젝트",
+      "original": "Redis 캐시 적용으로 인기 상품 조회 API 응답시간 420ms에서 95ms로 77% 개선",
+      "revised": "Redis 캐시를 적용하여 인기 상품 조회 API의 응답 시간을 420ms에서 95ms로 77% 개선하였습니다.",
+      "reason": "공고의 Redis 캐시 적용 경험 요구에 맞춰 수정",
+      "source": "S1"
+    }
+  ],
+  "cover_letter": "안녕하세요, 클라우드웨이브의 백엔드 개발자 공고에 지원하는 김지원입니다. 저는 Spring Boot 기반 REST API 개발과 성능 개선에 관심이 많은 신입 백엔드 개발자입니다.\n\n클라우드웨이브의 ERP SaaS 서비스는 다양한 기업의 주문 및 재고 관리를 지원하는 핵심 인프라로서, 그 안정성과 확장성에 깊은 관심을 가지고 있습니다. 저는 동네장터 프로젝트에서 주문·결제 API를 개발하고, 동시 주문 시 재고 초과 판매 문제를 비관적 락으로 해결하며 데이터 정합성의 중요성을 배웠습니다. 또한, Redis 캐시를 적용하여 인기 상품 조회 API의 응답 시간을 420ms에서 95ms로 77% 개선한 경험이 있습니다.\n\n제 경험과 클라우드웨이브의 기술 스택(Java, Spring Boot, JPA, MySQL, AWS, Docker)이 잘 매칭된다고 생각합니다. 입사 후에는 멀티테넌트 아키텍처 기반 서비스 운영에 적극 참여하여 안정적이고 확장 가능한 서비스를 제공하는 데 기여하고 싶습니다. 또한, Kafka를 이용한 주문 이벤트 비동기 처리와 Kubernetes 배포 경험을 쌓아 서비스의 성능과 확장성을 지속적으로 개선하고자 합니다.\n\n감사합니다.",
+  "used_sources": [
+    "S1",
+    "S2",
+    "S3",
+    "S4",
+    "S5",
+    "S6",
+    "S7",
+    "S8"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "owner_type": "resume",
+      "owner_id": 1,
+      "chunk_index": 3,
+      "label": "이력서: 김지원 이력서(예시) #4",
+      "score": 0.3305,
+      "preview": "[김지원 이력서 > 프로젝트 > 동네장터 - 지역 기반 중고거래 플랫폼 (팀 프로젝트, 4인)]\n- 기간: 2025.09 ~ 2025.12\n- 역할: 백엔드 리드, 주문/결제 API 개발\n- 사용 기술: Java 17, Spring Boot 3, JPA, MySQL, Redis, Doc"
+    },
+    {
+      "id": "S2",
+      "owner_type": "resume",
+      "owner_id": 1,
+      "chunk_index": 4,
+      "label": "이력서: 김지원 이력서(예시) #5",
+      "score": 0.3002,
+      "preview": "[김지원 이력서 > 프로젝트 > 스터디메이트 - 스터디 모집 웹 서비스 (개인 프로젝트)]\n- 기간: 2025.03 ~ 2025.06\n- 사용 기술: Java, Spring Boot, Spring Security, JPA, MySQL\n- JWT 기반 로그인과 권한 관리 구현\n- JPA "
+    },
+    {
+      "id": "S3",
+      "owner_type": "resume",
+      "owner_id": 1,
+      "chunk_index": 1,
+      "label": "이력서: 김지원 이력서(예시) #2",
+      "score": 0.2825,
+      "preview": "[김지원 이력서 > 자기소개]\nSpring Boot 기반 REST API 개발과 성능 개선에 관심이 많은 신입 백엔드 개발자입니다. 팀 프로젝트에서 주문 API의 동시성 문제를 해결하며 데이터 정합성의 중요성을 배웠습니다."
+    },
+    {
+      "id": "S4",
+      "owner_type": "resume",
+      "owner_id": 1,
+      "chunk_index": 2,
+      "label": "이력서: 김지원 이력서(예시) #3",
+      "score": 0.2508,
+      "preview": "[김지원 이력서 > 기술 스택]\n- Language: Java, Python, SQL\n- Backend: Spring Boot, JPA, REST API\n- Database: MySQL, Redis\n- DevOps: Docker, AWS(EC2, RDS, S3), GitHub Actio"
+    },
+    {
+      "id": "S5",
+      "owner_type": "portfolio",
+      "owner_id": 2,
+      "chunk_index": 4,
+      "label": "포트폴리오: 동네장터 포트폴리오(예시) #5",
+      "score": 0.2101,
+      "preview": "[김지원 포트폴리오 - 동네장터 > 배운 점]\n- 성능 개선은 측정(부하 테스트)에서 시작해야 한다는 것\n- 기술 선택은 트레이드오프를 비교한 근거가 있어야 팀을 설득할 수 있다는 것\n- 다음 목표: Kafka를 이용한 주문 이벤트 비동기 처리, Kubernetes 배포 경험"
+    },
+    {
+      "id": "S6",
+      "owner_type": "knowledge",
+      "owner_id": 1,
+      "chunk_index": 2,
+      "label": "지식: IT 직군 지원 서류 준비 가이드",
+      "score": 0.4744,
+      "preview": "[IT 직군 지원 서류 준비 가이드 > 이력서 수정 원칙]\n- 공고의 자격요건 키워드를 이력서에 그대로 반영해 ATS·스크리닝 통과율을 높인다\n- \"~를 담당했습니다\" 대신 \"행동 + 기술 + 정량 성과\" 형식으로 쓴다\n- 예: \"Redis 캐시 도입으로 상품 조회 API 응답시간 32"
+    },
+    {
+      "id": "S7",
+      "owner_type": "knowledge",
+      "owner_id": 2,
+      "chunk_index": 0,
+      "label": "지식: 자기소개서 작성법",
+      "score": 0.4483,
+      "preview": "[자기소개서 작성법]\ncategory: 서류"
+    },
+    {
+      "id": "S8",
+      "owner_type": "knowledge",
+      "owner_id": 2,
+      "chunk_index": 1,
+      "label": "지식: 자기소개서 작성법",
+      "score": 0.4311,
+      "preview": "[자기소개서 작성법 > 구성]\n- 지원 동기: 회사의 서비스·기술·문화 중 구체적인 한 가지와 나의 경험을 연결\n- 직무 역량: 공고 자격요건 2~3개를 골라 각각 근거 경험(STAR)으로 증명\n- 입사 후 포부: 1년/3년 단위의 구체적 목표, 회사 사업 방향과 연결"
+    }
+  ],
+  "gap_rule": {
+    "matched": [
+      "Java",
+      "Spring Boot",
+      "JPA",
+      "MySQL",
+      "AWS",
+      "Docker",
+      "Git",
+      "REST API"
+    ],
+    "missing": [],
+    "preferred_matched": [
+      "Redis"
+    ],
+    "skill_score": 0.925
+  }
+}

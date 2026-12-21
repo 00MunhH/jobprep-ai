@@ -1,0 +1,235 @@
+{
+  "batch_id": "a58754de",
+  "mode": "bedrock",
+  "preferences": {
+    "job_roles": [
+      "백엔드"
+    ],
+    "career_level": "신입",
+    "locations": [
+      "서울",
+      "경기"
+    ],
+    "interests": [
+      "Kafka"
+    ],
+    "updated_at": "2026-12-20 17:07:11"
+  },
+  "profile_skills": [
+    "Java",
+    "Spring Boot",
+    "MySQL",
+    "Redis",
+    "Docker",
+    "CI/CD",
+    "Git",
+    "React",
+    "Python",
+    "SQL",
+    "JPA",
+    "REST API",
+    "AWS",
+    "Notion",
+    "Jira"
+  ],
+  "total_jobs": 14,
+  "filtered": 5,
+  "items": [
+    {
+      "rank": 1,
+      "job": {
+        "id": 1,
+        "company": "클라우드웨이브",
+        "industry": "B2B SaaS",
+        "title": "백엔드 개발자 (신입)",
+        "job_role": "백엔드",
+        "career_level": "신입",
+        "location": "서울 강남구",
+        "employment_type": "정규직",
+        "tech_stack": [
+          "Java",
+          "Spring Boot",
+          "JPA",
+          "MySQL",
+          "AWS",
+          "Docker"
+        ],
+        "deadline": "2027-01-15",
+        "source": "seed"
+      },
+      "score": 0.78,
+      "skill_score": 0.925,
+      "semantic_score": 0.261,
+      "matched": [
+        "Java",
+        "Spring Boot",
+        "JPA",
+        "MySQL",
+        "AWS",
+        "Docker",
+        "Git",
+        "REST API"
+      ],
+      "missing": [],
+      "preferred_matched": [
+        "Redis"
+      ],
+      "reason": "Java, Spring Boot, MySQL, AWS, Docker, REST API 경험이 있어 클라우드웨이브 백엔드 개발자 공고에 적합합니다. 멀티테넌트 아키텍처 경험은 없으나, 팀 프로젝트에서 동시성 문제 해결 경험이 도움이 될 것입니다."
+    },
+    {
+      "rank": 2,
+      "job": {
+        "id": 14,
+        "company": "테크노바",
+        "industry": null,
+        "title": "신입 백엔드 엔지니어 (쇼핑 라이브 플랫폼)",
+        "job_role": "백엔드",
+        "career_level": "신입",
+        "location": "서울 구로구",
+        "employment_type": "정규직",
+        "tech_stack": [
+          "Java",
+          "Kotlin",
+          "Spring Boot",
+          "MySQL",
+          "Redis",
+          "Kafka",
+          "Docker",
+          "Kubernetes"
+        ],
+        "deadline": "2027-01-27",
+        "source": "import"
+      },
+      "score": 0.703,
+      "skill_score": 0.729,
+      "semantic_score": 0.285,
+      "matched": [
+        "Java",
+        "Spring Boot",
+        "MySQL",
+        "Redis",
+        "Kafka",
+        "Docker"
+      ],
+      "missing": [
+        "Kubernetes"
+      ],
+      "preferred_matched": [],
+      "reason": "Java, Spring Boot, MySQL, Redis, Docker 경험이 있어 테크노바 신입 백엔드 엔지니어 공고에 적합합니다. Kafka 경험은 없으나, 관심기술로 지목한 만큼 학습의지가 있습니다."
+    },
+    {
+      "rank": 3,
+      "job": {
+        "id": 8,
+        "company": "모빌리티원",
+        "industry": "모빌리티",
+        "title": "실시간 배차 서버 개발자",
+        "job_role": "백엔드",
+        "career_level": "신입/경력",
+        "location": "서울 송파구",
+        "employment_type": "정규직",
+        "tech_stack": [
+          "Kotlin",
+          "Spring Boot",
+          "Redis",
+          "Kafka",
+          "gRPC",
+          "Kubernetes"
+        ],
+        "deadline": "2027-02-01",
+        "source": "seed"
+      },
+      "score": 0.663,
+      "skill_score": 0.567,
+      "semantic_score": 0.323,
+      "matched": [
+        "Spring Boot",
+        "Redis",
+        "Kafka",
+        "Java"
+      ],
+      "missing": [
+        "gRPC",
+        "Kubernetes"
+      ],
+      "preferred_matched": [],
+      "reason": "Spring Boot, Redis, Kafka, Java 경험이 있어 모빌리티원 실시간 배차 서버 개발자 공고에 적합합니다. gRPC, Kubernetes 경험은 없으나, 실시간 위치 이벤트 처리 경험이 도움이 될 것입니다."
+    },
+    {
+      "rank": 4,
+      "job": {
+        "id": 2,
+        "company": "핀브릿지",
+        "industry": "핀테크",
+        "title": "결제 플랫폼 서버 개발자",
+        "job_role": "백엔드",
+        "career_level": "신입/경력",
+        "location": "서울 영등포구",
+        "employment_type": "정규직",
+        "tech_stack": [
+          "Java",
+          "Spring Boot",
+          "Kafka",
+          "MySQL",
+          "Redis",
+          "Kubernetes"
+        ],
+        "deadline": "2027-01-31",
+        "source": "seed"
+      },
+      "score": 0.631,
+      "skill_score": 0.708,
+      "semantic_score": 0.238,
+      "matched": [
+        "Java",
+        "Spring Boot",
+        "Kafka",
+        "MySQL",
+        "Redis"
+      ],
+      "missing": [
+        "Kubernetes"
+      ],
+      "preferred_matched": [],
+      "reason": "Java, Spring Boot, Kafka, MySQL, Redis 경험이 있어 핀브릿지 결제 플랫폼 서버 개발자 공고에 적합합니다. Kubernetes 경험은 없으나, 이벤트 기반 MSA 전환 프로젝트 참여 경험이 도움이 될 것입니다."
+    },
+    {
+      "rank": 5,
+      "job": {
+        "id": 9,
+        "company": "에듀링크",
+        "industry": "에듀테크",
+        "title": "풀스택 개발자 (신입)",
+        "job_role": "풀스택",
+        "career_level": "신입",
+        "location": "서울 마포구",
+        "employment_type": "정규직",
+        "tech_stack": [
+          "TypeScript",
+          "React",
+          "Node.js",
+          "NestJS",
+          "PostgreSQL"
+        ],
+        "deadline": "2027-01-28",
+        "source": "seed"
+      },
+      "score": 0.378,
+      "skill_score": 0.142,
+      "semantic_score": 0.283,
+      "matched": [
+        "React"
+      ],
+      "missing": [
+        "TypeScript",
+        "JavaScript",
+        "Node.js",
+        "NestJS",
+        "PostgreSQL"
+      ],
+      "preferred_matched": [],
+      "reason": "React 경험이 있어 에듀링크 풀스택 개발자 공고에 적합합니다. TypeScript, JavaScript, Node.js, NestJS, PostgreSQL 경험은 없으나, 팀 프로젝트에서 웹 개발 경험이 있습니다."
+    }
+  ],
+  "notice": null
+}

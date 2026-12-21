@@ -1,0 +1,121 @@
+{
+  "_note": "모든 기업·공고는 프로토타입 시연용 가상 데이터입니다.",
+  "companies": [
+    { "name": "클라우드웨이브", "industry": "B2B SaaS", "size": "스타트업(150명)", "description": "중소기업용 클라우드 ERP SaaS를 운영합니다.", "culture": "작게 자주 배포, 코드리뷰 필수, 자율 출퇴근" },
+    { "name": "핀브릿지", "industry": "핀테크", "size": "중견(600명)", "description": "간편송금·결제 플랫폼을 운영하는 핀테크 기업입니다.", "culture": "안정성 최우선, 장애 회고 문화, 데이터 기반 의사결정" },
+    { "name": "오렌지마켓", "industry": "커머스", "size": "대기업 계열(1200명)", "description": "월 1,000만 MAU 온라인 커머스 플랫폼입니다.", "culture": "고객 집착, 빠른 실험(A/B 테스트), 수평적 소통" },
+    { "name": "데이터숲", "industry": "데이터/AI", "size": "스타트업(80명)", "description": "리테일 데이터 분석 및 수요예측 솔루션 기업입니다.", "culture": "논문 스터디, 실험 기록 공유, 원격 근무 지원" },
+    { "name": "모빌리티원", "industry": "모빌리티", "size": "중견(400명)", "description": "택시·대리·킥보드 통합 모빌리티 앱을 운영합니다.", "culture": "실시간 대용량 트래픽, 온콜 순환, 기술 블로그 활발" },
+    { "name": "에듀링크", "industry": "에듀테크", "size": "스타트업(120명)", "description": "AI 튜터 기반 온라인 학습 플랫폼입니다.", "culture": "사용자 인터뷰, 주간 데모데이, 성장 지원금" },
+    { "name": "헬스노트", "industry": "헬스케어", "size": "스타트업(60명)", "description": "병원 예약·진료기록 모바일 서비스를 제공합니다.", "culture": "보안·개인정보 중시, 꼼꼼한 문서화" },
+    { "name": "게임하이브", "industry": "게임", "size": "중견(800명)", "description": "모바일 MMORPG를 개발·서비스하는 게임사입니다.", "culture": "플레이 테스트 문화, 대규모 동시접속 경험" },
+    { "name": "로지스랩", "industry": "물류", "size": "중견(350명)", "description": "부산항 기반 스마트 물류 플랫폼 기업입니다.", "culture": "현장 이해, 안정적 운영, 지역 인재 우대" },
+    { "name": "스마트팩토리코리아", "industry": "제조 IT", "size": "중견(500명)", "description": "대전 연구소 중심 제조 설비 IoT 플랫폼 기업입니다.", "culture": "연구 중심, 장기 프로젝트, 특허 장려" }
+  ],
+  "jobs": [
+    {
+      "company": "클라우드웨이브", "title": "백엔드 개발자 (신입)", "job_role": "백엔드", "career_level": "신입", "location": "서울 강남구",
+      "description": "ERP SaaS의 주문·재고 도메인 API를 설계하고 개발합니다. 멀티테넌트 아키텍처 기반 서비스 운영에 참여합니다.",
+      "requirements": ["Java 또는 Kotlin 기반 개발 경험", "Spring Boot, JPA를 활용한 REST API 개발 경험", "MySQL 등 RDBMS 이해", "Git 기반 협업 경험"],
+      "preferred": ["Docker, AWS 사용 경험", "테스트 코드 작성 습관", "Redis 캐시 적용 경험"],
+      "tech_stack": ["Java", "Spring Boot", "JPA", "MySQL", "AWS", "Docker"],
+      "documents": ["이력서", "자기소개서", "포트폴리오(GitHub)"], "deadline": "2027-01-15"
+    },
+    {
+      "company": "핀브릿지", "title": "결제 플랫폼 서버 개발자", "job_role": "백엔드", "career_level": "신입/경력", "location": "서울 영등포구",
+      "description": "결제·정산 시스템의 대용량 트랜잭션 처리 서버를 개발합니다. 이벤트 기반 MSA 전환 프로젝트에 참여합니다.",
+      "requirements": ["Java/Spring 기반 서버 개발 경험", "트랜잭션과 동시성 제어에 대한 이해", "Kafka 등 메시지 큐 이해", "RDBMS(MySQL/PostgreSQL) 활용 능력"],
+      "preferred": ["금융 도메인 경험", "Kubernetes 운영 경험", "MSA 설계 경험"],
+      "tech_stack": ["Java", "Spring Boot", "Kafka", "MySQL", "Redis", "Kubernetes"],
+      "documents": ["이력서", "경력기술서(경력자)", "자기소개서"], "deadline": "2027-01-31"
+    },
+    {
+      "company": "오렌지마켓", "title": "프론트엔드 개발자 (신입)", "job_role": "프론트엔드", "career_level": "신입", "location": "경기 성남시 분당구(판교)",
+      "description": "커머스 상품·주문 웹 화면을 개발하고 웹 성능(Core Web Vitals)을 개선합니다.",
+      "requirements": ["React, TypeScript 개발 경험", "HTML/CSS, 웹 표준 이해", "REST API 연동 경험"],
+      "preferred": ["Next.js SSR 경험", "테스트 코드(Jest) 작성 경험", "디자인 시스템 구축 경험"],
+      "tech_stack": ["React", "TypeScript", "Next.js", "HTML/CSS"],
+      "documents": ["이력서", "포트폴리오"], "deadline": "2027-01-20"
+    },
+    {
+      "company": "오렌지마켓", "title": "검색/추천 백엔드 엔지니어", "job_role": "백엔드", "career_level": "경력", "location": "경기 성남시 분당구(판교)",
+      "description": "상품 검색과 개인화 추천 API를 개발하고 Elasticsearch 클러스터를 운영합니다. 경력 3년 이상.",
+      "requirements": ["백엔드 개발 경력 3년 이상", "Elasticsearch 운영 경험", "Java 또는 Kotlin, Spring Boot", "대용량 트래픽 처리 경험"],
+      "preferred": ["Kafka 스트리밍 경험", "추천 시스템 이해", "AWS 운영 경험"],
+      "tech_stack": ["Kotlin", "Spring Boot", "Elasticsearch", "Kafka", "AWS"],
+      "documents": ["이력서", "경력기술서"], "deadline": "2027-02-10"
+    },
+    {
+      "company": "데이터숲", "title": "데이터 엔지니어 (신입)", "job_role": "데이터 엔지니어", "career_level": "신입", "location": "서울 성동구 / 원격 혼합",
+      "description": "리테일 고객사 데이터 수집·적재 파이프라인을 구축하고 Airflow로 배치 작업을 운영합니다.",
+      "requirements": ["Python, SQL 능숙", "데이터 파이프라인(ETL) 이해", "Linux 환경 사용 경험"],
+      "preferred": ["Airflow, Spark 경험", "AWS(S3, Glue) 경험", "Docker 사용 경험"],
+      "tech_stack": ["Python", "SQL", "Airflow", "Spark", "AWS", "Docker"],
+      "documents": ["이력서", "자기소개서"], "deadline": "2027-01-25"
+    },
+    {
+      "company": "데이터숲", "title": "LLM 애플리케이션 엔지니어", "job_role": "AI/ML", "career_level": "신입/경력", "location": "서울 성동구 / 원격 혼합",
+      "description": "RAG 기반 리테일 분석 어시스턴트를 개발합니다. 프롬프트·검색 품질 평가 파이프라인을 구축합니다.",
+      "requirements": ["Python 개발 경험", "LLM API 활용 경험", "RAG(임베딩, 벡터 검색) 이해"],
+      "preferred": ["LangChain 등 프레임워크 경험", "FastAPI 서비스 개발", "AWS Bedrock 사용 경험"],
+      "tech_stack": ["Python", "LLM", "RAG", "FastAPI", "AWS", "LangChain"],
+      "documents": ["이력서", "포트폴리오(GitHub)"], "deadline": "2027-02-05"
+    },
+    {
+      "company": "모빌리티원", "title": "DevOps 엔지니어 (신입)", "job_role": "DevOps/클라우드", "career_level": "신입", "location": "서울 송파구",
+      "description": "Kubernetes 기반 서비스 인프라를 운영하고 CI/CD 파이프라인과 모니터링 체계를 개선합니다.",
+      "requirements": ["Linux, 네트워크 기본 지식", "Docker 사용 경험", "AWS 등 클라우드 사용 경험"],
+      "preferred": ["Kubernetes, Terraform 경험", "Prometheus/Grafana 모니터링", "GitHub Actions CI/CD 구축"],
+      "tech_stack": ["Docker", "Kubernetes", "AWS", "Terraform", "CI/CD", "Linux"],
+      "documents": ["이력서", "자기소개서"], "deadline": "2027-01-18"
+    },
+    {
+      "company": "모빌리티원", "title": "실시간 배차 서버 개발자", "job_role": "백엔드", "career_level": "신입/경력", "location": "서울 송파구",
+      "description": "실시간 위치 기반 배차 서버를 개발합니다. 초당 수만 건 위치 이벤트를 처리합니다.",
+      "requirements": ["Java, Kotlin 또는 Go 서버 개발 경험", "Redis 활용 경험", "동시성·비동기 처리 이해"],
+      "preferred": ["Kafka 경험", "gRPC 경험", "Kubernetes 환경 배포 경험"],
+      "tech_stack": ["Kotlin", "Spring Boot", "Redis", "Kafka", "gRPC", "Kubernetes"],
+      "documents": ["이력서", "포트폴리오"], "deadline": "2027-02-01"
+    },
+    {
+      "company": "에듀링크", "title": "풀스택 개발자 (신입)", "job_role": "풀스택", "career_level": "신입", "location": "서울 마포구",
+      "description": "AI 튜터 학습 서비스의 웹 프론트와 Node.js API를 함께 개발합니다.",
+      "requirements": ["JavaScript/TypeScript 능숙", "React 개발 경험", "Node.js 기반 API 개발 경험"],
+      "preferred": ["NestJS 경험", "PostgreSQL 경험", "LLM API 연동 경험"],
+      "tech_stack": ["TypeScript", "React", "Node.js", "NestJS", "PostgreSQL"],
+      "documents": ["이력서", "포트폴리오"], "deadline": "2027-01-28"
+    },
+    {
+      "company": "헬스노트", "title": "Android 개발자", "job_role": "모바일", "career_level": "신입/경력", "location": "서울 서초구",
+      "description": "병원 예약 앱의 Android 클라이언트를 개발합니다.",
+      "requirements": ["Kotlin 기반 Android 개발 경험", "REST API 연동 경험"],
+      "preferred": ["Jetpack Compose 경험", "Flutter 경험", "의료 도메인 이해"],
+      "tech_stack": ["Kotlin", "Android", "REST API"],
+      "documents": ["이력서", "포트폴리오(앱 링크)"], "deadline": "2027-01-22"
+    },
+    {
+      "company": "게임하이브", "title": "게임 서버 개발자", "job_role": "백엔드", "career_level": "경력", "location": "경기 성남시 분당구(판교)",
+      "description": "MMORPG 게임 서버를 개발합니다. 동시접속 10만 이상 환경. 경력 2년 이상.",
+      "requirements": ["C++ 또는 C# 서버 개발 경력 2년 이상", "멀티스레드 프로그래밍", "네트워크 프로그래밍(TCP/IP)"],
+      "preferred": ["Redis 경험", "AWS 운영 경험"],
+      "tech_stack": ["C++", "C#", "Redis", "AWS"],
+      "documents": ["이력서", "경력기술서", "포트폴리오"], "deadline": "2027-02-15"
+    },
+    {
+      "company": "로지스랩", "title": "물류 플랫폼 백엔드 개발자 (신입)", "job_role": "백엔드", "career_level": "신입", "location": "부산 해운대구",
+      "description": "항만 물류 추적 플랫폼의 API와 관리자 기능을 개발합니다.",
+      "requirements": ["Java, Spring Boot 개발 경험", "SQL 활용 능력", "REST API 설계 이해"],
+      "preferred": ["Vue.js 경험", "AWS 사용 경험", "부산 거주자"],
+      "tech_stack": ["Java", "Spring Boot", "PostgreSQL", "Vue.js", "AWS"],
+      "documents": ["이력서", "자기소개서"], "deadline": "2027-01-30"
+    },
+    {
+      "company": "스마트팩토리코리아", "title": "IoT 데이터 플랫폼 개발자", "job_role": "데이터 엔지니어", "career_level": "신입/경력", "location": "대전 유성구",
+      "description": "설비 센서 데이터를 수집·처리하는 스트리밍 플랫폼을 개발합니다.",
+      "requirements": ["Python 또는 Java 개발 경험", "Kafka 등 스트리밍 이해", "SQL 능숙"],
+      "preferred": ["Spark Streaming 경험", "시계열 DB 경험", "Docker/Kubernetes"],
+      "tech_stack": ["Python", "Java", "Kafka", "Spark", "SQL", "Docker"],
+      "documents": ["이력서", "자기소개서", "연구실적(해당자)"], "deadline": "2027-02-20"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+# JobPrep AI — 취업 준비 AI 도우미 (로컬 프로토타입)
+
+내 이력서 한 장으로 **채용공고 조회 → 맞춤 추천 → 준비 패키지(서류·기술 갭·로드맵·이력서 수정안·자소서) → 매일 학습·면접 연습 → 피드백 보충**까지 이어지는 서비스의 로컬 프로토타입입니다.
+LLM은 **Amazon Bedrock**(Converse API + Titan Embeddings v2)을 사용하고, 자격증명이 없으면 **Mock 모드**로 전체 플로우를 체험할 수 있습니다.
+현재 계정은 Claude 접근이 차단되어 **Amazon Nova Pro**(`apac.amazon.nova-pro-v1:0`)로 실행합니다 — 모델은 `.env`의 `BEDROCK_MODEL_ID`로 교체.
+
+**결과 보고서**: [report/JobPrep_AI_결과보고서.pdf](report/JobPrep_AI_결과보고서.pdf) · [.pptx](report/JobPrep_AI_결과보고서.pptx) — 프로젝트 소개, 사용 방법, 기능별 적용 기술, 예시 데이터 실행 결과와 실제 화면 캡처 (29장)
+
+## 빠른 시작
+```powershell
+npm install
+npm start          # http://localhost:3000
+```
+1. **내 서류** → "예시 이력서" → 등록 (포트폴리오도 "예시 포트폴리오"로 등록)
+2. **희망조건·추천** → 백엔드 / 신입 / 서울·경기 → "저장 & 추천 받기"
+3. 추천 1위 **목표로 선택** → **준비 패키지 생성**
+4. **데일리 코치** → 오늘의 질문 "연습" → **면접 연습**에서 답변 → AI 피드백 → 보충 학습
+5. **AI 코치**에게 질문 (내 서류·목표 공고·지식베이스 RAG)
+
+예시 결과를 바로 보려면: [examples/results/DEMO_RESULT.md](examples/results/DEMO_RESULT.md) (`npm run demo`로 재생성)
+
+## Bedrock 연결
+```powershell
+Copy-Item .env.example .env     # AI_MODE, AWS_REGION, BEDROCK_MODEL_ID 확인
+aws login                        # 또는 aws configure / AWS_PROFILE
+npm run check-bedrock            # Converse + Embedding 연결 확인
+npm start
+```
+- 상단 배지에 현재 모드(`Bedrock` / `Mock`)가 표시됩니다. `auto`는 Bedrock 오류 시 Mock으로 자동 대체합니다.
+- 모델 ID는 리전마다 다릅니다 → `aws bedrock list-inference-profiles --region ap-northeast-2`
+
+## 명령어
+| 명령 | 설명 |
+|---|---|
+| `npm start` | 서버 실행 (기본 3000) |
+| `npm run dev` | 파일 변경 시 자동 재시작 |
+| `npm test` | 단위·통합 테스트 34건 (Mock) |
+| `npm run demo` | 예시 이력서로 전체 플로우 실행 → `examples/results/` |
+| `npm run check-bedrock` | Bedrock 연결 확인 |
+| `npm run reset-db` | 로컬 DB 초기화 |
+
+### 보고서 재생성 (Bedrock 결과 기준)
+```powershell
+$env:AI_MODE='bedrock'; $env:DEMO_DB='report/data/report.db'; node --env-file=.env scripts/demo.js   # 데모 결과 + 보고서용 DB
+node --env-file=.env report/capture.mjs     # 헤드리스 Edge로 기능별 화면 15장 캡처 → report/screens
+node report/build_report.js                 # PPTX + HTML (report/ 에서 npm install 필요: pptxgenjs)
+node report/render.mjs                      # HTML → PDF + 슬라이드 검수 PNG
+```
+
+## 문서
+| 문서 | 내용 |
+|---|---|
+| [01_기획서](docs/01_기획서.md) | 문제 정의, 페르소나, 기능 맵, MVP 범위, 로드맵 |
+| [02_요구사항명세서](docs/02_요구사항명세서.md) | FR/NFR, 우선순위, 제약 |
+| [03_워크플로우](docs/03_워크플로우.md) | 사용자 여정, 시퀀스, 상태 다이어그램 (Mermaid) |
+| [04_UI설계](docs/04_UI설계.md) | 화면 목록, 와이어프레임 |
+| [05_아키텍처](docs/05_아키텍처.md) | 로컬/운영 아키텍처, AI·RAG 계층 |
+| [06_DB모델링](docs/06_DB모델링.md) | ERD, 테이블, JSON 스키마 |
+| [07_테스트케이스](docs/07_테스트케이스.md) | 단위·통합·수동 테스트 |
+| [08_AI활용설계](docs/08_AI활용설계.md) | 채용 조회의 AI 활용 추천, 10개 AI 기능, 프롬프트 원칙 |
+
+## 구조
+```
+src/ (server · routes · db · ai/ · rag/ · services/)   public/ (SPA)
+data/ (시드 공고 · 지식베이스)   examples/ (예시 서류 · 결과)   test/   docs/   scripts/
+```
+※ 시드 기업·공고·이력서는 모두 가상의 데이터입니다.
